@@ -29,3 +29,6 @@ Open the Pages site in Safari once online, Share -> Add to Home Screen, open the
 
 ## Patches
 After this scaffold, work by git patches from the last tag. Bump the visible version and service-worker cache name each release.
+
+
+v0.1.1: cheatsheet theme tabs (God & evil, Bible & evidence, Doctrine, Ethics & church); every cell has a brief correct response, substantial why-correct explanation, memory verses, say/avoid, and a potential follow-up critique with its correct answer.
