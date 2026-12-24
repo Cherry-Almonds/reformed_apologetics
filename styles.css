@@ -1,0 +1,14 @@
+
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f7f7f2;color:#111827;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+header,main,.menu{max-width:860px;margin:0 auto}h1{margin:18px 0 4px}header p{color:#555}
+.tabs{display:flex;gap:8px;max-width:860px;margin:14px auto}.tabs button,.menu button,.actions button{flex:1;padding:14px;border:2px solid #111827;border-radius:14px;background:#fff;font-weight:700}
+.tabs button.active{background:#111827;color:#fff}.card{background:#fff;border:2px solid #111827;border-radius:20px;padding:20px}
+.meta{color:#b91c1c;font-weight:700}.question{font-size:1.45rem;line-height:1.25}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:11px 13px;border-radius:999px;border:2px solid #111827;background:#fff}
+.chips button.active{background:#facc15}.answer{background:#eef6ff;border-radius:16px;padding:16px;margin-top:16px}
+textarea{width:100%;min-height:130px;font:inherit;padding:12px;border-radius:14px;border:2px solid #111827}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:14px;border:2px solid #111827;background:#fff}
+.actions{display:flex;gap:8px;margin-top:16px}.menu{margin-top:18px}#menuPanel{background:#fff;border:2px solid #111827;border-radius:18px;padding:16px;margin-top:10px}
+label{display:block;margin:12px 0}select{font:inherit;padding:10px;width:100%}.hint{color:#555}
+input[type=search]{width:100%;font:inherit;padding:13px;border:2px solid #111827;border-radius:14px;margin-bottom:12px}
+.sheet{border-top:1px solid #ddd;padding:14px 0}@media(max-width:560px){.question{font-size:1.25rem}.actions{flex-direction:column}}
