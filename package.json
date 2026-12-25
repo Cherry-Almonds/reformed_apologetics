@@ -1,6 +1,6 @@
 {
   "name": "apologetics-trainer",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "check": "node --test tests/*.test.mjs"

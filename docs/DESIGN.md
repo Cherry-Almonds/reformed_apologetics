@@ -1,6 +1,9 @@
 # Design
 
-Learn, Test, Cheatsheet. Matrix: 12 hostile objections x 6 approaches. Presuppositional first, with classical/evidential support. No scores; guidance only.
-
-
-v0.1.1: cheatsheet theme tabs (God & evil, Bible & evidence, Doctrine, Ethics & church); every cell has a brief correct response, substantial why-correct explanation, memory verses, say/avoid, and a potential follow-up critique with its correct answer.
+Learn, Test, Cheatsheet, Shared Principles. One hard question -> one holistic
+correct answer that works in most/all scenarios. Clarify, internal critique,
+borrowed capital, Scripture authority, evidence, and gospel pivot are key moves
+inside the answer, not separate matrix cells. Presuppositional first, with
+classical/evidential support. Simple language, short sentences, plain words,
+without sacrificing salient points or persuasive language. No scores;
+guidance only. Test: click to reveal. Shared Say/Avoid in Shared Principles.

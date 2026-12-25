@@ -1,10 +1,13 @@
 # Apologetics Trainer
 
-Minimalist Learn / Test / Cheatsheet matrix for Reformed apologetics practice.
-Question x approach -> correct language, memory verses (ESV references), say/avoid, follow-up.
-No scores. Typed answers are not auto-checked; reveal and compare manually.
-Test format toggle is in Menu Settings: multiple choice, build blocks, or type your own.
-Again / Got it repeats weak cells.
+Minimalist Learn / Test / Cheatsheet / Shared Principles for Reformed apologetics practice.
+One hard question -> one general holistic correct answer for most/all scenarios.
+Approaches are key moves inside the answer, not separate matrix answers.
+Sections are boxed and labeled: Question, Correct response, Why this is correct,
+Say it like this, Key moves used, Memory verses (ESV), Follow-up critique.
+Simple language, short sentences, substance kept. No scores. Again / Got it repeats weak questions.
+Test is click-to-reveal only: think or say your answer, then reveal and compare.
+Shared Say/Avoid principles live in the Shared Principles section, not repeated per answer.
 
 ## Run locally
 Open `index.html`, or serve the folder with any static server.
@@ -15,20 +18,18 @@ npm run check
 ```
 
 ## GitHub Pages (PowerShell)
-Create an empty GitHub repo named `apologetics-trainer`, then:
 ```powershell
 cd "$env:USERPROFILE\Downloads\apologetics-trainer"
-git remote add origin https://github.com/YOUR-USERNAME/apologetics-trainer.git
-git push -u origin main
+git push
 git push origin --tags
 ```
-Then GitHub repo Settings -> Pages -> Deploy from branch -> `main` / root.
+GitHub repo Settings -> Pages -> Deploy from branch -> `main` / root.
 
 ## iPhone offline
 Open the Pages site in Safari once online, Share -> Add to Home Screen, open the installed app once online, then use offline.
 
 ## Patches
-After this scaffold, work by git patches from the last tag. Bump the visible version and service-worker cache name each release.
+Work by git patches from the last tag. Bump the visible version and service-worker cache name each release.
 
-
-v0.1.1: cheatsheet theme tabs (God & evil, Bible & evidence, Doctrine, Ethics & church); every cell has a brief correct response, substantial why-correct explanation, memory verses, say/avoid, and a potential follow-up critique with its correct answer.
+v0.2.0: holistic redesign. 12 questions, one general answer each, boxed sections,
+click-reveal Test, cheatsheet theme tabs, Shared Principles separate section.
