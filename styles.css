@@ -168,3 +168,41 @@ html[data-read-theme="high-contrast"] .chatScreen{background:#fff;border-color:#
 html[data-read-theme="high-contrast"] .chatBubble{background:#fff;color:#000;border-color:#000}
 html[data-read-theme="high-contrast"] .chatName,html[data-read-theme="high-contrast"] .chatHead span{color:#000}
 @media(prefers-reduced-motion:reduce){.chatRow.isNew,.typingDots i{animation:none}}
+
+
+/* v1.2.1 mobile fit, landscape, home-screen web app */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.tabs button{min-height:46px;overflow-wrap:anywhere}
+.actions button,.chips button,#settingsBtn{min-height:44px}
+.star{min-width:44px;min-height:44px}
+.hideBtn,.manageRow button{min-height:40px}
+input[type=search]{font-size:16px}
+.overlayBackdrop{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.purposeCard{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.purposeScroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding-right:2px}
+#purposeDismiss{flex:0 0 auto;min-height:50px;margin-top:14px}
+.settingsCard{max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.chatBubble,.box,details.result{overflow-wrap:anywhere}
+@media(max-width:560px){
+  .overlayBackdrop{align-items:center}
+  .purposeCard,.settingsCard{padding:16px;border-radius:18px}
+  .settingsCard{padding:0}
+  .purposeHeadline{font-size:1.18rem}
+  .purposeText{font-size:1rem;line-height:1.55}
+  .purposeLive{padding:10px 12px}
+  .chatScreen{min-height:0;padding:11px}
+  .chatBubble{max-width:88%}
+  .actions{bottom:calc(4px + env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape) and (max-height:560px){
+  header p{display:none}
+  h1{font-size:1.15rem;margin:4px 0}
+  .tabs{margin:4px auto}
+  .tabs button{min-height:40px}
+  .overlayBackdrop{align-items:center}
+  .purposeCard,.settingsCard{width:min(760px,100%)}
+  .purposeHeadline{font-size:1.08rem}
+  .purposeText{font-size:.98rem;line-height:1.45}
+  .chatScreen{min-height:0}
+}

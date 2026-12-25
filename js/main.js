@@ -8,7 +8,7 @@ import { answers, localize, guidelineFor, themeLabel, topicCounts,
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v1.2.0",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v1.2.1",
     learn:"Learn", test:"Test", daily:"Daily", dialogue:"Dialogue", cheatsheet:"Cheatsheet", guideline:"Guideline",
     question:"Question", context:"Context",
     sayIt:"Say it like this", verses:"Scripture",
@@ -41,7 +41,7 @@ const UI = {
     popup:"Guideline popup", popupDaily:"Once a day", popupEvery:"Every launch", popupOff:"Off",
     opponent:"Opponent", apologist:"Apologist", replay:"Replay", nextDialogue:"Next dialogue",
     animation:"Dialogue animation", animationOn:"On", animationOff:"Off" },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v1.2.0",
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v1.2.1",
     learn:"배우기", test:"시험", daily:"오늘의 질문", dialogue:"대화", cheatsheet:"요약표", guideline:"지침",
     question:"질문", context:"맥락",
     sayIt:"이렇게 말하십시오", verses:"성경",
@@ -156,9 +156,11 @@ function renderPurpose() {
   overlay.innerHTML = `<div class="overlayBackdrop" data-purpose-dismiss>
     <section class="purposeCard" role="dialog" aria-modal="true" aria-label="${esc(t().purposeTitle)}">
       <h2>${esc(t().purposeTitle)}</h2>
+      <div class="purposeScroll">
       <p class="purposeHeadline">${esc(headline)}</p>
       ${rest ? `<p class="purposeText">${esc(rest)}</p>` : ""}
       ${liveText ? `<p class="purposeLive">${esc(liveText)}</p>` : ""}
+      </div>
       <button id="purposeDismiss" class="primary">${esc(t().purposeDismiss)}</button>
     </section></div>`;
   overlay.querySelector("[data-purpose-dismiss]").onclick = dismissPurpose;

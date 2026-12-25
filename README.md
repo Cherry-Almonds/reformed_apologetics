@@ -126,7 +126,7 @@ modal focus trap/restore and scroll lock, search highlight HTML escaping,
 expanded Cheatsheet results preserved across star/hide, dead CSS/UI code
 removed, and service worker caches only successful same-origin responses.
 
-v1.2.0: dialogue and readable themes. Popup polished into headline, main
+v1.2.1: dialogue and readable themes. Popup polished into headline, main
 text, and Live it box with exact words kept; Settings popup Once a day /
 Every launch / Off. Warm Paper, High Contrast, and Dark themes use
 research-based readable colors with body contrast above 7:1. New Dialogue
@@ -135,11 +135,18 @@ sides replaced by plain everyday speech, randomized tone changing content,
 Scripture ending, Replay/Next/Test me, full Korean. Test All weighted to
 common objections, specialized irregular.
 
-v1.2.0: Dialogue tab right of Cheatsheet; gentle slow typing/message
+v1.2.1: Dialogue tab right of Cheatsheet; gentle slow typing/message
 animation, only newest bubble animates so earlier bubbles do not flash;
 leaving/returning keeps place; Test All switching weighted; Dialogue
 Test me unhides its question if needed.
 
-v1.2.0: Dialogue overhaul. 14 natural dialogues, Opponent not Hostile,
+v1.2.1: Dialogue overhaul. 14 natural dialogues, Opponent not Hostile,
 no tones/labels, 6 messages plus Scripture, Islam Trinity and Jesus,
 animation toggle in Settings, no tap-to-skip, full Korean.
+
+v1.2.1: mobile fit. Popup text scrolls inside card, Go to Daily always
+visible, safe-area/dvh sizing, 44px touch targets, 16px search input,
+landscape layout, manifest orientation any for home-screen web app.
+Additional mobile/web testing plan: portrait/landscape, Safari and
+installed app, Large/Extra-large text, Korean, keyboard search,
+Dialogue animation on/off, offline reopen.
