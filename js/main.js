@@ -1,71 +1,76 @@
 import { CONTENT } from "./content.js";
-import { answers, localize, guidelineFor, themeLabel, searchAnswers,
-  askAnswers, askSuggestions, nextAnswer, testPoolFor } from "./engine.js";
+import { answers, localize, guidelineFor, themeLabel, topicInfo, topicCounts,
+  enabledAnswers, searchAnswers, askAnswers, askSuggestions, closestTopics,
+  nextAnswer, testPoolFor, dailyAnswer } from "./engine.js";
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.4.0",
-    learn:"Learn", test:"Test", cheatsheet:"Cheatsheet", guideline:"Guideline", ask:"Ask",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.5.0",
+    learn:"Learn", test:"Test", daily:"Daily", cheatsheet:"Cheatsheet", guideline:"Guideline",
     question:"Question", correct:"Correct response", why:"Why this is correct",
-    sayIt:"Say it like this", moves:"Key moves used", verses:"Memory verses (ESV)",
+    sayIt:"Say it like this", verses:"Memory verses (ESV)",
     followup:"Follow-up critique", followupAnswer:"Correct answer",
     tryAgain:"Try again", next:"Next", reveal:"Reveal correct answer",
     recall:"Say your answer out loud, then reveal.",
-    all:"All", byTheme:"By theme", bookmarked:"Bookmarked",
+    all:"All", byTheme:"By theme", bookmarked:"Bookmarked", offFilter:"Off",
+    allQuestions:"All Questions", allQuestionsInfo:"Every question in one place",
+    questions:"questions", enabledOf:"enabled",
     noBookmarks:"No starred questions yet. Tap ☆ next to a question to bookmark it.",
-    searchPh:"Search keywords, arguments, verses, moves...",
-    searchHint:"Search questions, answers, why points, key moves, and verses. Tap a result to expand.",
-    noMatches:"No matches. Try a keyword like evil, borrowed capital, resurrection, or Romans.",
-    allThemes:"All themes", step:"Step", of:"of", tapNext:"Tap this box for the next step",
+    noOff:"No questions are turned off.",
+    allOff:"All questions are turned off. Turn some back on in Cheatsheet.",
+    topicEmpty:"No enabled questions in this topic. Turn some back on in Cheatsheet.",
+    searchPh:"Ask a question, or search keywords, arguments, verses...",
+    searchHint:"Best answer first. Tap a result to expand. ☆ bookmarks, On/Off skips in Learn, Test, and Daily.",
+    noMatches:"No close answer yet. Closest topics:",
+    allThemes:"All topics", step:"Step", of:"of", tapNext:"Tap this box for the next step",
     back:"Back", restart:"Start again", do:"Do", say:"Say", avoid:"Avoid", verse:"Verse",
     liveIt:"Live it: pray, repent quickly, work honestly, love your neighbor, protect the weak, and stay ready to answer with gentleness and respect.",
-    askTitle:"Ask a question", askPh:"Type your apologetics question...",
-    askStep1:"1. Type your question", askStep2:"2. Narrow by theme or keyword",
-    askStep3:"3. Open the best answer",
-    askHint:"Offline keyword matching. No internet or AI needed. The app finds the closest trained answer and its references.",
-    find:"Find answer", bestMatch:"Best match", otherMatches:"Other close answers",
-    narrowTheme:"Narrow by theme", narrowKeyword:"Try a keyword",
-    askNoMatch:"No close answer yet. Try shorter keywords, or narrow by theme below.",
-    askEmpty:"Type a question, then tap Find answer.",
+    dailyTitle:"Daily question", dailyHint:"One question a day, randomized with no repeats until every enabled question has appeared.",
+    bestMatch:"Best match", otherMatches:"Other close answers",
+    on:"On", off:"Off", turnOff:"Turn off, skip in Learn, Test, and Daily",
+    turnOn:"Turn on again",
     offline:"iPhone offline: Safari Share → Add to Home Screen, open once online, then use offline.",
     starOn:"Bookmarked", starOff:"Bookmark this question" },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.4.0",
-    learn:"배우기", test:"시험", cheatsheet:"요약표", guideline:"지침", ask:"질문하기",
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.5.0",
+    learn:"배우기", test:"시험", daily:"오늘의 질문", cheatsheet:"요약표", guideline:"지침",
     question:"질문", correct:"올바른 대답", why:"이것이 옳은 이유",
-    sayIt:"이렇게 말하십시오", moves:"사용한 핵심 움직임", verses:"암송 구절 (ESV)",
+    sayIt:"이렇게 말하십시오", verses:"암송 구절 (ESV)",
     followup:"후속 비판", followupAnswer:"올바른 답",
     tryAgain:"다시 시도", next:"다음", reveal:"올바른 답 보기",
     recall:"답을 소리 내어 말한 뒤 공개하십시오.",
-    all:"전체", byTheme:"주제별", bookmarked:"북마크",
+    all:"전체", byTheme:"주제별", bookmarked:"북마크", offFilter:"꺼짐",
+    allQuestions:"모든 질문", allQuestionsInfo:"모든 질문을 한곳에",
+    questions:"개 질문", enabledOf:"개 켜짐",
     noBookmarks:"아직 별표한 질문이 없습니다. 질문 옆 ☆를 눌러 북마크하십시오.",
-    searchPh:"핵심어, 논증, 구절, 움직임을 검색...",
-    searchHint:"질문과 답과 이유와 핵심 움직임과 구절을 검색합니다. 결과를 눌러 펼치십시오.",
-    noMatches:"일치하는 것이 없습니다. 악, 빌린 자본, 부활, 로마서 같은 핵심어를 시도하십시오.",
+    noOff:"꺼진 질문이 없습니다.",
+    allOff:"모든 질문이 꺼져 있습니다. 요약표에서 일부를 다시 켜십시오.",
+    topicEmpty:"이 주제에 켜진 질문이 없습니다. 요약표에서 일부를 다시 켜십시오.",
+    searchPh:"질문을 입력하거나 핵심어, 논증, 구절을 검색...",
+    searchHint:"가장 좋은 답이 먼저 나옵니다. 결과를 눌러 펼치십시오. ☆는 북마크, 켜짐/꺼짐은 배우기와 시험과 오늘의 질문에서 건너뜁니다.",
+    noMatches:"아직 가까운 답이 없습니다. 가장 가까운 주제:",
     allThemes:"모든 주제", step:"단계", of:"/", tapNext:"다음 단계를 보려면 이 상자를 누르십시오",
     back:"뒤로", restart:"처음부터", do:"할 일", say:"말할 것", avoid:"피할 것", verse:"구절",
     liveIt:"삶으로 실천하십시오. 기도하고, 속히 회개하고, 정직하게 일하고, 이웃을 사랑하고, 약한 자를 보호하며, 온유와 존중으로 대답할 준비를 하십시오.",
-    askTitle:"질문하기", askPh:"변증학 질문을 입력하십시오...",
-    askStep1:"1. 질문을 입력하십시오", askStep2:"2. 주제나 핵심어로 좁히십시오",
-    askStep3:"3. 가장 좋은 답을 여십시오",
-    askHint:"오프라인 핵심어 일치 찾기 입니다. 인터넷이나 AI가 필요 없습니다. 앱이 가장 가까운 훈련된 답과 그 참고 구절을 찾습니다.",
-    find:"답 찾기", bestMatch:"가장 좋은 일치", otherMatches:"다른 가까운 답",
-    narrowTheme:"주제로 좁히기", narrowKeyword:"핵심어 시도",
-    askNoMatch:"아직 가까운 답이 없습니다. 더 짧은 핵심어를 시도하거나 아래에서 주제로 좁히십시오.",
-    askEmpty:"질문을 입력한 뒤 답 찾기를 누르십시오.",
+    dailyTitle:"오늘의 질문", dailyHint:"하루에 한 질문, 켜진 모든 질문이 나올 때까지 반복 없이 무작위로 나옵니다.",
+    bestMatch:"가장 좋은 일치", otherMatches:"다른 가까운 답",
+    on:"켜짐", off:"꺼짐", turnOff:"끄기, 배우기와 시험과 오늘의 질문에서 건너뛰기",
+    turnOn:"다시 켜기",
     offline:"iPhone 오프라인: Safari 공유 → 홈 화면에 추가, 온라인으로 한 번 연 뒤 오프라인으로 사용하십시오.",
     starOn:"북마크됨", starOff:"이 질문 북마크" }
 };
 
 let lang = load("apologetics-lang-v1", "en") === "ko" ? "ko" : "en";
 let bookmarks = load("apologetics-bookmarks-v1", migrateBookmarks());
+let off = load("apologetics-off-v1", {});
 let mode = "learn";
-let current = nextAnswer(all);
+let learnTopic = "All";
+let current = nextAnswer(enabledAnswers(all, off)) || all[0];
 let revealed = false;
-let sheetTheme = "All";
-let testType = "all";           // all | theme | bookmarked  (the three test types)
+let sheetFilter = "all";       // all | bookmarked | off
+let sheetQuery = "";
+let testType = "all";           // all | theme | bookmarked
 let testTheme = CONTENT.themes[0];
 let guideStep = 0;
-let askQuery = "", askTheme = "All", askDone = false;
 const app = document.querySelector("#app");
 const t = () => UI[lang];
 
@@ -85,6 +90,7 @@ function mark(text, term) {
 }
 const L = q => localize(q, lang);
 const starred = q => !!bookmarks[q.id];
+const isOff = q => !!off[q.id];
 
 function chrome() {
   document.documentElement.lang = lang;
@@ -92,9 +98,12 @@ function chrome() {
   document.querySelector("#appSub").textContent = t().sub;
   document.querySelector("#offlineHint").textContent = t().offline;
   document.querySelector("#langToggle").textContent = lang === "en" ? "한국어" : "English";
+  document.querySelector("#langToggle").setAttribute("aria-label",
+    lang === "en" ? "Switch to Korean" : "Switch to English");
   document.querySelectorAll(".tabs button").forEach(b => {
     b.textContent = t()[b.dataset.mode];
     b.classList.toggle("active", b.dataset.mode === mode);
+    b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false");
   });
 }
 document.querySelector("#langToggle").onclick = () => {
@@ -109,13 +118,16 @@ function box(kind, label, inner) {
   return `<section class="box box-${kind}"><h3>${label}</h3>${inner}</section>`;
 }
 function starBtn(q) {
-  return `<button class="star" data-star="${esc(q.id)}" aria-label="${starred(q) ? t().starOn : t().starOff}" title="${starred(q) ? t().starOn : t().starOff}">${starred(q) ? "★" : "☆"}</button>`;
+  return `<button class="star" data-star="${esc(q.id)}" aria-pressed="${starred(q)}" aria-label="${starred(q) ? t().starOn : t().starOff}" title="${starred(q) ? t().starOn : t().starOff}">${starred(q) ? "★" : "☆"}</button>`;
+}
+function toggleBtn(q) {
+  return `<button class="toggle" data-toggle="${esc(q.id)}" aria-pressed="${!isOff(q)}" aria-label="${isOff(q) ? t().turnOn : t().turnOff}" title="${isOff(q) ? t().turnOn : t().turnOff}">${isOff(q) ? t().off : t().on}</button>`;
 }
 function questionBox(q, term = "") {
   const v = L(q);
   return box("question", t().question,
     `<p class="meta">${esc(v.themeLabel)} • ${esc(v.opponent)} • ${esc(v.tone)} • ${esc(v.topic)}</p>
-     <p class="question">${starBtn(q)} “${mark(v.question, term)}”</p>`);
+     <p class="question">${starBtn(q)} “${mark(v.question, term)}” ${toggleBtn(q)}</p>`);
 }
 function correctBox(q, term = "") {
   return box("correct", t().correct, `<p class="correct">${mark(L(q).correct, term)}</p>`);
@@ -137,7 +149,6 @@ function fullBoxes(q, term = "") {
   const v = L(q);
   return correctBox(q, term) + whyBox(q, term) +
     box("say", t().sayIt, `<ol>${v.sayIt.map(s => `<li>${mark(s, term)}</li>`).join("")}</ol>`) +
-    box("moves", t().moves, `<div class="chips">${v.moves.map(m => `<span class="move">${mark(m, term)}</span>`).join("")}</div>`) +
     verseBox(q, term) + followupBox(q, term);
 }
 function actions() {
@@ -150,43 +161,98 @@ function bindStars(root = document) {
     if (bookmarks[id]) delete bookmarks[id]; else bookmarks[id] = true;
     save("apologetics-bookmarks-v1", bookmarks); render();
   });
+  root.querySelectorAll("[data-toggle]").forEach(b => b.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const id = b.dataset.toggle;
+    if (off[id]) delete off[id]; else off[id] = true;
+    save("apologetics-off-v1", off);
+    if (off[current.id]) {
+      const p = enabledAnswers(all, off);
+      if (p.length) current = nextAnswer(p);
+    }
+    render();
+  });
 }
-function pool() { return testPoolFor(testType, testTheme, all, bookmarks); }
+function learnPool() {
+  const enabled = enabledAnswers(all, off);
+  return learnTopic === "All" ? enabled : enabled.filter(q => q.theme === learnTopic);
+}
 function bindActions(list) {
   const again = document.querySelector("#tryAgain");
   if (again) again.onclick = () => {
-    if (mode === "learn") { mode = "test"; }  // recall the same question
+    if (mode === "learn" || mode === "daily") { mode = "test"; testType = "all"; }
     revealed = false; render(); window.scrollTo(0, 0);
   };
   const next = document.querySelector("#next");
   if (next) next.onclick = () => {
-    const p = list && list.length ? list : all;
-    current = nextAnswer(p, current && current.id);
+    const p = list && list.length ? list : enabledAnswers(all, off);
+    if (p.length) current = nextAnswer(p, current && current.id);
     revealed = false; render(); window.scrollTo(0, 0);
   };
 }
+function emptyBox(msg) { return box("question", t().question, `<p>${msg}</p>`); }
 
 function render() {
   chrome();
   if (mode === "cheatsheet") return renderSheet();
   if (mode === "guideline") return renderGuideline();
-  if (mode === "ask") return renderAsk();
+  if (mode === "daily") return renderDaily();
   if (mode === "test") return renderTest();
-  app.innerHTML = questionBox(current) + fullBoxes(current) + actions();
-  bindStars(); bindActions(all);
+  return renderLearn();
+}
+
+function renderLearn() {
+  const counts = topicCounts(all, off);
+  const totalEnabled = enabledAnswers(all, off).length;
+  const cards = [{ theme: "All", label: t().allQuestions, info: t().allQuestionsInfo,
+      enabled: totalEnabled, total: all.length },
+    ...counts.map(c => ({ ...c, label: themeLabel(c.theme, lang),
+      info: topicInfo(c.theme, lang) }))]
+    .map(c => `<button class="topicCard${learnTopic === c.theme ? " active" : ""}"
+        data-learn-topic="${esc(c.theme)}" aria-pressed="${learnTopic === c.theme}">
+        <strong>${esc(c.label)}</strong><span>${esc(c.info)}</span>
+        <span class="count">${c.enabled}/${c.total} ${t().enabledOf} • ${c.total} ${t().questions}</span>
+      </button>`).join("");
+  const p = learnPool();
+  let body = `<div class="topicGrid">${cards}</div>`;
+  if (!enabledAnswers(all, off).length) body += emptyBox(t().allOff);
+  else if (!p.length) body += emptyBox(t().topicEmpty);
+  else {
+    if (!p.includes(current)) current = nextAnswer(p);
+    body += questionBox(current) + fullBoxes(current) + actions();
+  }
+  app.innerHTML = body;
+  document.querySelectorAll("[data-learn-topic]").forEach(b => b.onclick = () => {
+    learnTopic = b.dataset.learnTopic;
+    const poolNow = learnPool();
+    if (poolNow.length) current = nextAnswer(poolNow, current && current.id);
+    revealed = false; render();
+  });
+  bindStars(); bindActions(p);
+}
+
+function renderDaily() {
+  const q = dailyAnswer(all, new Date(), off);
+  if (!q) { app.innerHTML = emptyBox(t().allOff); return; }
+  current = q;
+  app.innerHTML = box("ask", t().dailyTitle, `<p class="hint">${t().dailyHint}</p>`) +
+    questionBox(q) + correctBox(q) + whyBox(q) + verseBox(q) + followupBox(q) + actions();
+  bindStars(); bindActions(enabledAnswers(all, off));
 }
 
 function renderTest() {
   const types = [["all", t().all], ["theme", t().byTheme], ["bookmarked", t().bookmarked]];
   let head = `<div class="chips" role="tablist" aria-label="Test type">${types.map(([id, label]) =>
-    `<button data-test-type="${id}" class="${id === testType ? "active" : ""}">${label}</button>`).join("")}</div>`;
+    `<button data-test-type="${id}" class="${id === testType ? "active" : ""}" aria-pressed="${id === testType}">${label}</button>`).join("")}</div>`;
   if (testType === "theme") {
-    head += `<div class="chips" role="tablist" aria-label="Theme">${CONTENT.themes.map(th =>
-      `<button data-test-theme="${esc(th)}" class="${th === testTheme ? "active" : ""}">${esc(themeLabel(th, lang))}</button>`).join("")}</div>`;
+    head += `<div class="chips" role="tablist" aria-label="Topic">${CONTENT.themes.map(th =>
+      `<button data-test-theme="${esc(th)}" class="${th === testTheme ? "active" : ""}" aria-pressed="${th === testTheme}">${esc(themeLabel(th, lang))}</button>`).join("")}</div>`;
   }
-  const p = pool();
+  const p = testPoolFor(testType, testTheme, all, bookmarks, off);
   if (!p.length) {
-    app.innerHTML = head + box("question", t().test, `<p>${t().noBookmarks}</p>`);
+    const msg = !enabledAnswers(all, off).length ? t().allOff
+      : testType === "bookmarked" ? t().noBookmarks : t().topicEmpty;
+    app.innerHTML = head + emptyBox(msg);
     bindTestChips(); return;
   }
   if (!p.includes(current)) current = nextAnswer(p);
@@ -195,7 +261,6 @@ function renderTest() {
   if (!revealed) {
     body += `<div class="actions"><button id="reveal" class="primary">${t().reveal}</button></div>`;
   } else {
-    // Reveal: Correct + Why bullets, then follow-up and verses automatically.
     body += correctBox(q) + whyBox(q) + followupBox(q) + verseBox(q);
   }
   app.innerHTML = body + actions();
@@ -206,36 +271,59 @@ function renderTest() {
 function bindTestChips() {
   document.querySelectorAll("[data-test-type]").forEach(b => b.onclick = () => {
     testType = b.dataset.testType; revealed = false;
-    const p = pool(); if (p.length) current = nextAnswer(p, current && current.id);
+    const p = testPoolFor(testType, testTheme, all, bookmarks, off);
+    if (p.length) current = nextAnswer(p, current && current.id);
     render();
   });
   document.querySelectorAll("[data-test-theme]").forEach(b => b.onclick = () => {
     testTheme = b.dataset.testTheme; revealed = false;
-    const p = pool(); if (p.length) current = nextAnswer(p, current && current.id);
+    const p = testPoolFor(testType, testTheme, all, bookmarks, off);
+    if (p.length) current = nextAnswer(p, current && current.id);
     render();
   });
 }
 
 function renderSheet() {
-  const themes = ["All", ...CONTENT.themes];
+  const filters = [["all", t().all], ["bookmarked", "★ " + t().bookmarked], ["off", t().offFilter]];
   app.innerHTML =
-    `<div class="chips" role="tablist">${themes.map(th =>
-      `<button data-theme="${esc(th)}" class="${th === sheetTheme ? "active" : ""}">${th === "All" ? t().allThemes : esc(themeLabel(th, lang))}</button>`).join("")}</div>
-     <input type="search" id="search" placeholder="${esc(t().searchPh)}">
-     <p class="hint">${t().searchHint}</p><div id="sheet"></div>`;
-  document.querySelectorAll("[data-theme]").forEach(b => b.onclick = () => { sheetTheme = b.dataset.theme; renderSheet(); });
+    `<input type="search" id="search" aria-label="${esc(t().searchPh)}" placeholder="${esc(t().searchPh)}" value="${esc(sheetQuery)}">
+     <p class="hint">${t().searchHint}</p>
+     <div class="chips" role="tablist" aria-label="Filter">${filters.map(([id, label]) =>
+       `<button data-sheet-filter="${id}" class="${id === sheetFilter ? "active" : ""}" aria-pressed="${id === sheetFilter}">${label}</button>`).join("")}</div>
+     <div id="sheet"></div>`;
+  document.querySelectorAll("[data-sheet-filter]").forEach(b => b.onclick = () => {
+    sheetFilter = b.dataset.sheetFilter; renderSheet();
+  });
   const draw = () => {
-    const term = document.querySelector("#search").value.trim();
-    const base = sheetTheme === "All" || term ? all : all.filter(q => q.theme === sheetTheme);
-    const results = searchAnswers(base, term);
-    document.querySelector("#sheet").innerHTML = results.map(q => {
+    sheetQuery = document.querySelector("#search").value.trim();
+    let base = all;
+    if (sheetFilter === "bookmarked") base = all.filter(q => bookmarks[q.id]);
+    if (sheetFilter === "off") base = all.filter(q => off[q.id]);
+    let results, ranked = null;
+    if (sheetQuery) {
+      ranked = askAnswers(base, sheetQuery);
+      results = ranked.map(r => r.q);
+      if (!results.length) results = searchAnswers(base, sheetQuery);
+    } else results = base;
+    const sheet = document.querySelector("#sheet");
+    if (!results.length) {
+      const msg = sheetFilter === "bookmarked" && !sheetQuery ? t().noBookmarks
+        : sheetFilter === "off" && !sheetQuery ? t().noOff
+        : `${t().noMatches} ${closestTopics(all, sheetQuery).map(th => themeLabel(th, lang)).join(" • ")}`;
+      sheet.innerHTML = `<p>${esc(msg)}</p>`;
+      return;
+    }
+    sheet.innerHTML = results.map((q, i) => {
       const v = L(q);
-      return `<details class="result"><summary><strong>${mark(v.topic, term)}</strong> • ${esc(v.themeLabel)}<br>
-       <span class="questionSmall">“${mark(v.question, term)}”</span><br>
-       <span>${mark(v.correct, term)}</span></summary>
-       ${questionBox(q, term)}${fullBoxes(q, term)}</details>`;
-    }).join("") || `<p>${t().noMatches}</p>`;
-    bindStars(document.querySelector("#sheet"));
+      const head = sheetQuery && i === 0 ? `<h2 class="askHead">${t().bestMatch}</h2>`
+        : sheetQuery && i === 1 ? `<h2 class="askHead">${t().otherMatches}</h2>` : "";
+      return head + `<details class="result${isOff(q) ? " isOff" : ""}"${sheetQuery && i === 0 ? " open" : ""}>
+       <summary>${starBtn(q)}<strong>${mark(v.topic, sheetQuery)}</strong> • ${esc(v.themeLabel)} ${toggleBtn(q)}<br>
+       <span class="questionSmall">“${mark(v.question, sheetQuery)}”</span><br>
+       <span>${mark(v.correct, sheetQuery)}</span></summary>
+       ${questionBox(q, sheetQuery)}${fullBoxes(q, sheetQuery)}</details>`;
+    }).join("");
+    bindStars(sheet);
   };
   document.querySelector("#search").oninput = draw;
   draw();
@@ -264,55 +352,6 @@ function renderGuideline() {
   document.querySelector("#guideBack").onclick = () => {
     if (guideStep > 0) guideStep -= 1; render();
   };
-}
-
-function renderAsk() {
-  const ranked = askDone ? askAnswers(all, askQuery, askTheme) : [];
-  const sug = askQuery.trim() ? askSuggestions(all, askQuery, lang) : { themes: [], keywords: [] };
-  let body = box("ask", t().askTitle,
-    `<p class="flow"><span>${t().askStep1}</span> → <span>${t().askStep2}</span> → <span>${t().askStep3}</span></p>
-     <input type="search" id="askInput" placeholder="${esc(t().askPh)}" value="${esc(askQuery)}">
-     <div class="actions"><button id="askFind" class="primary">${t().find}</button></div>
-     <p class="hint">${t().askHint}</p>`);
-  if (askDone || askQuery.trim()) {
-    body += `<p class="hint"><strong>${t().narrowTheme}:</strong></p>
-      <div class="chips">${["All", ...CONTENT.themes].map(th =>
-        `<button data-ask-theme="${esc(th)}" class="${th === askTheme ? "active" : ""}">${th === "All" ? t().allThemes : esc(themeLabel(th, lang))}</button>`).join("")}</div>`;
-    if (sug.keywords.length) {
-      body += `<p class="hint"><strong>${t().narrowKeyword}:</strong></p>
-        <div class="chips">${sug.keywords.map(w =>
-          `<button data-ask-keyword="${esc(w)}">${esc(w)}</button>`).join("")}</div>`;
-    }
-  }
-  if (askDone) {
-    if (!askQuery.trim()) body += `<p>${t().askEmpty}</p>`;
-    else if (!ranked.length) body += `<p>${t().askNoMatch}</p>`;
-    else {
-      const [best, ...rest] = ranked;
-      body += `<h2 class="askHead">${t().bestMatch}</h2>` +
-        questionBox(best.q, askQuery) + fullBoxes(best.q, askQuery);
-      if (rest.length) {
-        body += `<h2 class="askHead">${t().otherMatches}</h2>` + rest.slice(0, 3).map(({ q }) => {
-          const v = L(q);
-          return `<details class="result"><summary><strong>${esc(v.topic)}</strong> • ${esc(v.themeLabel)}<br>
-            <span class="questionSmall">“${esc(v.question)}”</span><br><span>${esc(v.correct)}</span></summary>
-            ${questionBox(q)}${fullBoxes(q)}</details>`;
-        }).join("");
-      }
-    }
-  }
-  app.innerHTML = body;
-  const input = document.querySelector("#askInput");
-  const find = () => { askQuery = input.value; askDone = true; render(); };
-  document.querySelector("#askFind").onclick = find;
-  input.onkeydown = e => { if (e.key === "Enter") find(); };
-  document.querySelectorAll("[data-ask-theme]").forEach(b => b.onclick = () => {
-    askTheme = b.dataset.askTheme; askQuery = input.value; askDone = true; render();
-  });
-  document.querySelectorAll("[data-ask-keyword]").forEach(b => b.onclick = () => {
-    askQuery = b.dataset.askKeyword; askDone = true; render();
-  });
-  bindStars();
 }
 
 render();

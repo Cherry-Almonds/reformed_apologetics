@@ -1,24 +1,28 @@
 # Apologetics Trainer
 
-Learn / Test / Cheatsheet / Guideline / Ask for Reformed apologetics practice.
+Learn / Test / Daily / Cheatsheet / Guideline for Reformed apologetics practice.
 One hard question -> one general holistic correct answer (always 2 sentences).
 Heart of the tool: tough question -> Reformed answer -> why it is right ->
 follow-up critique -> correct answer. Repeat until the language is natural.
 Simple language, short sentences, substance kept. No scores.
 EN / 한국어 toggle with full Korean content; verse references stay in English.
 
-- Learn: boxed Question, Correct response, Why bullets, Say it like this,
-  Key moves used, Memory verses (ESV), Follow-up critique.
+- Learn: topic cards with descriptions and enabled/total counts, plus All
+  Questions. Boxed Question, Correct response, Why bullets, Say it like
+  this, Memory verses (ESV), Follow-up critique.
 - Test: three types (All, By theme, Bookmarked). Say the answer out loud,
   reveal Correct + Why, then follow-up and verses automatically.
-- Cheatsheet: keyword/argument search, collapsed expandable results.
+- Daily: one date-seeded randomized question a day, no repeats until every
+  enabled question has appeared, then reshuffle. Answer and Scripture shown.
+- Cheatsheet: Ask/Search merged. Type a question or keywords; best answer
+  first, expandable results, synonyms and verse references, Korean terms.
+  Filters: All, Bookmarked, Off.
 - Guideline: one clickable workflow box, 5 steps. Click to move to next step.
-- Ask: type a question, narrow by theme or keyword, open the best matching
-  answer and references. Offline keyword matching, no internet or AI needed.
-- ☆ next to a question bookmarks it. Actions are only Try again / Next.
+- ☆ bookmarks. On/Off toggle skips a question in Learn, Test, and Daily;
+  it stays searchable, dimmed, in Cheatsheet. Actions: Try again / Next.
 
-Themes: God, evil, suffering / Bible, science, evidence / Jesus and doctrine /
-Ethics and church. 12 questions for now; add a question in `js/content.js`
+Topics: Knowing God, Trusting the Bible, Jesus and Salvation, Christian
+Life, Islam and Heresy. 26 questions; add a question in `js/content.js`
 and the same id in `js/content-ko.js` to expand.
 
 ## Run locally
@@ -47,3 +51,8 @@ v0.4.0: simple. Removed drills, copy, grading, progress, opponent packs, and
 local notes/highlight/edit. Star bookmark, Try again / Next, automatic
 follow-up, three test types, 5-step clickable Guideline box, Ask with offline
 keyword logic flow, full Korean toggle.
+
+v0.5.0: topics and daily. Clear topic names with descriptions and counts,
+26 questions including Islam and Heresy, full Korean, Daily no-repeat
+cycle, merged Ask/Cheatsheet search, bookmarks filter, manage On/Off,
+Key Moves box removed.
