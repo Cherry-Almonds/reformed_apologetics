@@ -11,29 +11,15 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
 </head><body>
-<header><h1>Apologetics Trainer</h1><p>Reformed • ESV • gentleness and respect • v0.3.0</p></header>
+<header>
+<div class="headRow"><h1 id="appTitle">Apologetics Trainer</h1>
+<button id="langToggle" aria-label="Language">한국어</button></div>
+<p id="appSub">Reformed • ESV • gentleness and respect • v0.4.0</p>
+</header>
 <nav class="tabs" aria-label="Mode">
-<button data-mode="learn" class="active">Learn</button><button data-mode="test">Test</button><button data-mode="cheatsheet">Cheatsheet</button><button data-mode="guideline">Guideline</button>
+<button data-mode="learn" class="active">Learn</button><button data-mode="test">Test</button><button data-mode="cheatsheet">Cheatsheet</button><button data-mode="guideline">Guideline</button><button data-mode="ask">Ask</button>
 </nav>
 <main id="app"></main>
-<section class="menu"><button id="menuBtn">Menu</button>
-<div id="menuPanel" hidden>
-<h2>Settings</h2>
-<label><input type="checkbox" id="verses" checked> Show memory verses</label>
-<label>Opponent pack
-<select id="opponentPack"></select></label>
-<p class="hint">Opponent packs are structured for later. General hostile questions are active now.</p>
-<h2>Your local copy</h2>
-<p class="hint">Highlights, notes, and edits save only in this browser. The original text is not changed.</p>
-<div class="actions">
-<button id="exportLocal">Export my notes</button>
-<label class="fileBtn">Import my notes<input type="file" id="importLocal" accept="application/json" hidden></label>
-<button id="resetLocal">Reset my local copy</button>
-</div>
-<h2>Progress by theme</h2>
-<div id="progress"></div>
-<p class="hint">iPhone offline: Safari Share → Add to Home Screen, open once online, then use offline.</p>
-<button id="resetProgress">Reset progress</button>
-</div></section>
+<footer><p class="hint" id="offlineHint">iPhone offline: Safari Share → Add to Home Screen, open once online, then use offline.</p></footer>
 <script type="module" src="js/main.js"></script>
 </body></html>

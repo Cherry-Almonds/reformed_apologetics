@@ -1,38 +1,16 @@
 export const CONTENT = {
   themes: ["God, evil, suffering", "Bible, science, evidence", "Jesus and doctrine", "Ethics and church"],
-  sharedPrinciples: [
-    { title: "Start with God, not neutral ground", say: "God's Word is the highest authority. We do not judge God by a standard above Him.", avoid: "Do not pretend both sides start from nowhere. Everyone has starting assumptions." },
-    { title: "Ask what words mean", say: "What do you mean by evil, evidence, science, love, or fair? Clear words expose hidden assumptions.", avoid: "Do not answer a vague charge as if it were a proved fact." },
-    { title: "Test the other view by its own rules", say: "Can your view explain logic, morality, dignity, and knowledge? If not, it borrows from Christianity.", avoid: "Do not only defend. Also ask what the other view can actually ground." },
-    { title: "Name borrowed capital", say: "You use truth, reason, and moral duty. Those make sense if God made us in His image.", avoid: "Do not say unbelievers know nothing. They know much, but they cannot ground it without God." },
-    { title: "Use evidence as support, not as master", say: "Facts matter. But facts do not interpret themselves. Scripture tells us how to read the world.", avoid: "Do not concede that only lab tests count as evidence." },
-    { title: "Distinguish science from origins claims", say: "Distinguish operational science from origins interpretation. Repeatable tests are not the same as stories about the distant past.", avoid: "Do not concede that facts interpret themselves." },
-    { title: "Speak with gentleness and respect", say: "Be calm, clear, and firm. The person bears God's image, even when the idea is wrong.", avoid: "Do not mock, dehumanize, excuse abuse, or soften God's truth to win approval." },
-    { title: "End with Christ", say: "The issue is not only an argument. It is sin, judgment, and mercy in Christ. Repent and believe.", avoid: "Do not win a point and leave the person without the gospel." }
-  ],
   guideline: {
     title: "Guideline: how to live and answer",
     intro: "A Reformed Christian answers from Scripture, with a clear mind and a gentle heart. We do not need to win by pressure. We tell the truth, expose false starting points, and point to Christ. In daily life this means prayer, holiness, honest work, love for neighbor, and readiness to give a reason for our hope.",
     steps: [
-      { title:"Listen", do:"Hear the real concern. Do not rush to score a point.", say:"Help me understand what troubles you most here.", avoid:"Do not mock, interrupt, or assume bad motives.", verse:"James 1:19 — quick to hear, slow to speak" },
-      { title:"Clarify", do:"Define key words and ask for the exact claim.", say:"What do you mean by evil, evidence, science, love, or fair?", avoid:"Do not answer a vague charge as if it were proved.", verse:"Proverbs 18:13 — answering before hearing is folly" },
-      { title:"No neutral ground", do:"Name starting assumptions. No one reasons from nowhere.", say:"We both have starting points. Mine is God's Word.", avoid:"Do not pretend Scripture must pass a higher judge.", verse:"Colossians 2:8 — not according to Christ" },
-      { title:"Internal critique", do:"Test the other view by its own rules.", say:"Can your view explain logic, morality, dignity, and knowledge?", avoid:"Do not only defend. Ask what their view can ground.", verse:"1 Corinthians 1:20 — God made foolish the wisdom of the world" },
+      { title:"Listen and clarify", do:"Hear the real concern. Define key words and ask for the exact claim.", say:"Help me understand what troubles you most. What do you mean by that word?", avoid:"Do not mock, interrupt, or answer a vague charge as if it were proved.", verse:"James 1:19 — quick to hear, slow to speak" },
+      { title:"No neutral ground and internal critique", do:"Name starting assumptions. Test the other view by its own rules.", say:"We both have starting points. Mine is God's Word. Can your view explain logic, morality, dignity, and knowledge?", avoid:"Do not pretend Scripture must pass a higher judge.", verse:"Colossians 2:8 — not according to Christ" },
       { title:"Borrowed capital", do:"Show what they use but cannot ground without God.", say:"You use truth and moral duty. Those fit God's image and law.", avoid:"Do not say unbelievers know nothing. They know, but suppress the source.", verse:"Romans 1:18 — suppress the truth" },
-      { title:"Scripture authority", do:"Let God's Word set the frame and judge the claim.", say:"Scripture is breathed out by God, so it rules our reading of facts.", avoid:"Do not make evidence the master over God's Word.", verse:"2 Timothy 3:16 — breathed out by God" },
-      { title:"Evidence support", do:"Use history, creation, and reason as support inside the biblical frame.", say:"Facts matter, and facts do not interpret themselves.", avoid:"Do not concede that only lab tests count as evidence. Distinguish operational science from origins interpretation.", verse:"Psalm 19:1 — heavens declare God's glory" },
-      { title:"Gospel pivot", do:"Move from argument to sin, judgment, mercy, and Christ.", say:"The deepest issue is not only an idea. It is our need for Christ.", avoid:"Do not win a point and leave the person without the gospel.", verse:"Romans 1:16 — gospel is God's power for salvation" },
-      { title:"Gentleness and respect", do:"Be calm, clear, firm, and kind. Honor the person as God's image bearer.", say:"I will tell the truth and treat you with respect.", avoid:"Do not dehumanize, excuse abuse, or soften truth for approval.", verse:"1 Peter 3:15 — gentleness and respect" }
+      { title:"Scripture authority and evidence", do:"Let God's Word set the frame. Use history, creation, and reason as support inside that frame.", say:"Scripture is breathed out by God. Facts matter, and facts do not interpret themselves.", avoid:"Do not make evidence the master over God's Word. Do not concede that only lab tests count as evidence.", verse:"2 Timothy 3:16 — breathed out by God" },
+      { title:"Gospel with gentleness", do:"Move from argument to sin, judgment, mercy, and Christ. Be calm, clear, firm, and kind.", say:"The deepest issue is not only an idea. It is our need for Christ. I will tell the truth and treat you with respect.", avoid:"Do not win a point and leave the person without the gospel. Do not dehumanize or soften truth for approval.", verse:"1 Peter 3:15 — gentleness and respect" }
     ]
   },
-  opponentPacks: [
-    { id:"general", name:"General hostile questions", status:"active" },
-    { id:"atheist", name:"Atheist / materialist pack", status:"coming soon" },
-    { id:"muslim", name:"Muslim pack", status:"coming soon" },
-    { id:"catholic", name:"Roman Catholic pack", status:"coming soon" },
-    { id:"jw-mormon", name:"Jehovah's Witness / Mormon pack", status:"coming soon" },
-    { id:"progressive", name:"Progressive pack", status:"coming soon" }
-  ],
   questions: [
     { id:"evil", keywords:["evil", "suffering", "pain", "theodicy", "holy", "cross", "standard", "judge"], topic:"Evil and suffering", theme:"God, evil, suffering", opponent:"Atheist", tone:"hostile",
       question:"If God is good and powerful, why is there so much evil and suffering?",

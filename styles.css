@@ -37,3 +37,21 @@ textarea,select{width:100%;font:inherit;padding:12px;border:2px solid #111827;bo
 .fileBtn{flex:1 1 120px;padding:14px;border:2px solid #111827;border-radius:14px;background:#fff;font-weight:700;text-align:center;cursor:pointer}
 .stepNum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0f766e;color:#fff;font-weight:800;margin-right:6px}
 .workflow details.step{border-color:#0f766e;background:#f0fdfa}
+.headRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#langToggle{padding:10px 16px;border:2px solid #111827;border-radius:999px;background:#facc15;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+footer{max-width:860px;margin:18px auto 0}
+.star{border:none;background:none;font-size:1.5rem;line-height:1;cursor:pointer;padding:2px 6px 2px 0;color:#b45309;vertical-align:-3px}
+.box-ask{background:#fffbeb;border-color:#b45309}.box-ask h3{color:#b45309}
+.flow{display:flex;flex-wrap:wrap;gap:6px;font-weight:700}
+.flow span{background:#fff;border:1.5px solid #b45309;border-radius:999px;padding:5px 11px}
+.askHead{margin:18px 0 4px;font-size:1.05rem}
+.workflowBox{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;background:#f0fdfa;border:3px solid #0f766e;border-radius:20px;padding:20px;margin:12px 0;color:#111827;transition:transform .15s ease,background .15s ease}
+.workflowBox:hover{background:#ccfbf1}.workflowBox:active{transform:scale(.995)}
+.workflowBox .stepMeta{display:block;color:#0f766e;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.82rem}
+.workflowBox .stepTitle{display:block;font-size:1.5rem;font-weight:800;margin:6px 0 12px}
+.workflowBox .stepLine{display:block;margin:8px 0;line-height:1.55}
+.workflowBox .dots{display:flex;gap:7px;margin:16px 0 8px}
+.workflowBox .dot{width:11px;height:11px;border-radius:50%;border:2px solid #0f766e;background:#fff}
+.workflowBox .dot.on{background:#0f766e}
+.workflowBox .tapHint{display:block;color:#0f766e;font-weight:800}
+button:disabled{opacity:.4;cursor:default}

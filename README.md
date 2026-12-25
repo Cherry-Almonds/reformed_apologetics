@@ -1,24 +1,25 @@
 # Apologetics Trainer
 
-Learn / Test / Cheatsheet / Guideline for Reformed apologetics practice.
-One hard question -> one general holistic correct answer (always 2 sentences)
-for most/all scenarios. Approaches are key moves inside the answer.
-Sections are boxed: Question, Correct response, Why this is correct (bullets),
-Say it like this, Key moves used, Memory verses (ESV), Follow-up critique.
+Learn / Test / Cheatsheet / Guideline / Ask for Reformed apologetics practice.
+One hard question -> one general holistic correct answer (always 2 sentences).
+Heart of the tool: tough question -> Reformed answer -> why it is right ->
+follow-up critique -> correct answer. Repeat until the language is natural.
 Simple language, short sentences, substance kept. No scores.
+EN / 한국어 toggle with full Korean content; verse references stay in English.
+
+- Learn: boxed Question, Correct response, Why bullets, Say it like this,
+  Key moves used, Memory verses (ESV), Follow-up critique.
+- Test: three types (All, By theme, Bookmarked). Say the answer out loud,
+  reveal Correct + Why, then follow-up and verses automatically.
+- Cheatsheet: keyword/argument search, collapsed expandable results.
+- Guideline: one clickable workflow box, 5 steps. Click to move to next step.
+- Ask: type a question, narrow by theme or keyword, open the best matching
+  answer and references. Offline keyword matching, no internet or AI needed.
+- ☆ next to a question bookmarks it. Actions are only Try again / Next.
 
 Themes: God, evil, suffering / Bible, science, evidence / Jesus and doctrine /
-Ethics and church. Cheatsheet searches keywords, arguments, verses, and moves;
-results are collapsed and expandable with matched words highlighted.
-Test by section (All, theme, Weak, Bookmarked): recall first, say it out loud,
-click reveal for Correct response + Why bullets only, then Again / Hard / Got it
-spaced repeat, with optional follow-up and verse drills.
-Local highlights, notes, and edits save in this browser only as an overlay;
-the original text is not changed. Export/import/reset in Menu.
-Guideline is a clickable workflow: Listen, Clarify, No neutral ground,
-Internal critique, Borrowed capital, Scripture authority, Evidence support,
-Gospel pivot, Gentleness and respect.
-Opponent packs are structured in Settings/content for later; general pack is active.
+Ethics and church. 12 questions for now; add a question in `js/content.js`
+and the same id in `js/content-ko.js` to expand.
 
 ## Run locally
 Open `index.html`, or serve the folder with any static server.
@@ -42,7 +43,7 @@ Open the Pages site in Safari once online, Share -> Add to Home Screen, open the
 ## Patches
 Work by git patches from the last tag. Bump the visible version and service-worker cache name each release.
 
-v0.3.0: retention. Defined themes, keyword search with expandable results,
-2-sentence correct responses, test by section with trimmed reveal, spaced repeat,
-local highlight/notes/edit overlay, bookmarks, copy, progress by theme,
-Guideline workflow, opponent-pack structure.
+v0.4.0: simple. Removed drills, copy, grading, progress, opponent packs, and
+local notes/highlight/edit. Star bookmark, Try again / Next, automatic
+follow-up, three test types, 5-step clickable Guideline box, Ask with offline
+keyword logic flow, full Korean toggle.
