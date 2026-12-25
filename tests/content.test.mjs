@@ -169,3 +169,27 @@ test("Reformed Doctrine core, sourced, no neo-Calvinist thinkers", () => {
   assert.ok(searchAnswers(answers(), "피두키아").some(q => q.id === "faith-parts"));
   assert.ok(searchAnswers(answers(), "칭의").some(q => q.id === "justification"));
 });
+
+test("guideline purpose popup text both languages, no steps in purpose", () => {
+  assert.equal(CONTENT.guideline.purpose,
+    "Train to answer hard questions with gentleness and respect, from a Reformed perspective, pointing to Scripture and Christ. No neutral ground. No winning by pride. Truth with love.");
+  assert.ok(/[가-힣]/.test(KO.guideline.purpose));
+  assert.ok(KO.guideline.purpose.includes("중립 지대"));
+  assert.equal(CONTENT.guideline.steps.length, 5);
+});
+test("evidence chain internal inconsistencies, prove scientifically, Korean", () => {
+  const q = answerById("evidence"), k = KO.questions.evidence;
+  for (const term of ["Prove God scientifically", "fails itself", "category mistake",
+    "logic, morality, and knowledge", "creation, conscience, Christ, and Scripture",
+    "unfalsifiable", "not irrational"]) {
+    assert.ok(JSON.stringify(q).includes(term), term);
+  }
+  assert.deepEqual(q.verses.map(v => v.ref),
+    ["Psalm 19:1", "Romans 1:20", "Hebrews 11:1", "1 Peter 3:15"]);
+  assert.equal(k.versePhrases.length, 4);
+  for (const term of ["과학적으로 증명", "스스로 실패", "범주의 잘못", "반증할 수 없"]) {
+    assert.ok(JSON.stringify(k).includes(term), term);
+  }
+  assert.ok(searchAnswers(answers(), "unfalsifiable").some(x => x.id === "evidence"));
+  assert.ok(searchAnswers(answers(), "과학적으로 증명").some(x => x.id === "evidence"));
+});

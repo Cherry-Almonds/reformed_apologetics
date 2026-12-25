@@ -1,13 +1,13 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("PWA and relative paths, v0.6.0 cache v8, daily first, settings gear", () => {
+test("PWA and relative paths, v0.7.0 cache v9, daily first, settings gear", () => {
   const h = read("index.html");
   assert.match(h, /apple-mobile-web-app-capable/);
   assert.match(h, /manifest\.webmanifest/);
   assert.doesNotMatch(h, /href="\//);
-  assert.match(h, /v0\.6\.0/);
-  assert.match(read("service-worker.js"), /apologetics-trainer-v8/);
+  assert.match(h, /v0\.7\.0/);
+  assert.match(read("service-worker.js"), /apologetics-trainer-v9/);
   assert.match(read("service-worker.js"), /content-ko\.js/);
   for (const mode of ["learn", "test", "daily", "cheatsheet", "guideline"]) {
     assert.ok(h.includes(`data-mode="${mode}"`), mode);
@@ -107,4 +107,28 @@ test("settings reset confirmation, daily reveal no next, counts, no on toggle", 
   // compact sticky actions, collected column
   assert.ok(css.includes("position:sticky") && css.includes("max-width:760px"));
   assert.ok(css.includes("manageRow") && css.includes("confirmBox"));
+});
+
+test("startup purpose popup, settings overlay, easier read, cheatsheet topic tabs", () => {
+  const m = read("js/main.js"), h = read("index.html"), css = read("styles.css");
+  for (const x of ["purposeOverlay", "purposeOpen = true", "renderPurpose", "dismissPurpose",
+    'mode = "daily"', "Click to dismiss", "눌러서 닫기", "guidelineFor(lang)",
+    "overlayBackdrop", "settingsCard", "settingsScroll", "settingsClose",
+    "data-settings-backdrop", '"Escape"', "closeSettings",
+    "Easier Read", "읽기 쉽게", "apologetics-read-v1", "applyReadPrefs",
+    "data-read-", "extra-large", "high-contrast", "relaxed",
+    "resetHidden", "resetBookmarks", "confirmReset",
+    '"theme:" + th', 'sheetFilter.startsWith("theme:")']) {
+    assert.ok((m + h).includes(x), x);
+  }
+  const purposeFn = m.slice(m.indexOf("function renderPurpose"), m.indexOf("function dismissPurpose"));
+  assert.match(purposeFn, /g\.purpose/);
+  assert.doesNotMatch(purposeFn, /steps|workflowBox|guideStep/);
+  assert.ok(css.includes("position:fixed") && css.includes("overflow-y:auto"));
+  assert.ok(css.includes('data-text-size="extra-large"'));
+  assert.ok(css.includes('data-read-theme="dark"') && css.includes('data-read-theme="high-contrast"'));
+  assert.ok(css.includes('data-line-spacing="relaxed"'));
+  // guideline tab still revisits 5 steps
+  assert.match(m, /function renderGuideline/);
+  assert.match(m, /g\.steps\[guideStep\]/);
 });

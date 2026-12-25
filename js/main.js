@@ -5,7 +5,7 @@ import { answers, localize, guidelineFor, themeLabel, topicCounts,
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.6.0",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.7.0",
     learn:"Learn", test:"Test", daily:"Daily", cheatsheet:"Cheatsheet", guideline:"Guideline",
     question:"Question", correct:"Correct response", why:"Why this is correct",
     sayIt:"Say it like this", verses:"Memory verses (ESV)",
@@ -34,8 +34,13 @@ const UI = {
     dailyTitle:"Daily question", dailyHint:"One question a day, randomized with no repeats until every enabled question has appeared.",
     bestMatch:"Best match", otherMatches:"Other close answers",
     offline:"iPhone offline: Safari Share → Add to Home Screen, open once online, then use offline.",
-    starOn:"Bookmarked", starOff:"Bookmark this question" },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.6.0",
+    starOn:"Bookmarked", starOff:"Bookmark this question",
+    purposeTitle:"Guideline", purposeDismiss:"Click to dismiss",
+    easierRead:"Easier Read", textSize:"Text size", colorTheme:"Color",
+    lineSpacing:"Line spacing", normal:"Normal", large:"Large", extraLarge:"Extra large",
+    warm:"Warm", highContrast:"High contrast", dark:"Dark",
+    compact:"Compact", relaxed:"Relaxed" },
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.7.0",
     learn:"배우기", test:"시험", daily:"오늘의 질문", cheatsheet:"요약표", guideline:"지침",
     question:"질문", correct:"올바른 대답", why:"이것이 옳은 이유",
     sayIt:"이렇게 말하십시오", verses:"암송 구절 (ESV)",
@@ -64,7 +69,12 @@ const UI = {
     dailyTitle:"오늘의 질문", dailyHint:"하루에 한 질문, 켜진 모든 질문이 나올 때까지 반복 없이 무작위로 나옵니다.",
     bestMatch:"가장 좋은 일치", otherMatches:"다른 가까운 답",
     offline:"iPhone 오프라인: Safari 공유 → 홈 화면에 추가, 온라인으로 한 번 연 뒤 오프라인으로 사용하십시오.",
-    starOn:"북마크됨", starOff:"이 질문 북마크" }
+    starOn:"북마크됨", starOff:"이 질문 북마크",
+    purposeTitle:"지침", purposeDismiss:"눌러서 닫기",
+    easierRead:"읽기 쉽게", textSize:"글자 크기", colorTheme:"색상",
+    lineSpacing:"줄 간격", normal:"보통", large:"크게", extraLarge:"아주 크게",
+    warm:"따뜻하게", highContrast:"고대비", dark:"어둡게",
+    compact:"촘촘하게", relaxed:"넓게" }
 };
 
 let lang = load("apologetics-lang-v1", "en") === "ko" ? "ko" : "en";
@@ -72,11 +82,13 @@ let bookmarks = load("apologetics-bookmarks-v1", migrateBookmarks());
 let off = load("apologetics-off-v1", {});
 let mode = "daily";
 let settingsOpen = false;
+let purposeOpen = true;
+let readPrefs = { size:"normal", theme:"warm", spacing:"normal", ...load("apologetics-read-v1", {}) };
 let confirmReset = null; // null | hidden | bookmarks
 let learnTopic = "All";
 let current = nextAnswer(enabledAnswers(all, off)) || all[0];
 let revealed = false;
-let sheetFilter = "all";       // all | bookmarked | off
+let sheetFilter = "all";       // all | theme:<topic> | bookmarked | off
 let sheetQuery = "";
 let testType = "all";           // all | theme | bookmarked
 let testTheme = CONTENT.themes[0];
@@ -102,7 +114,28 @@ const L = q => localize(q, lang);
 const starred = q => !!bookmarks[q.id];
 const isOff = q => !!off[q.id];
 
+function applyReadPrefs() {
+  document.documentElement.dataset.textSize = readPrefs.size;
+  document.documentElement.dataset.readTheme = readPrefs.theme;
+  document.documentElement.dataset.lineSpacing = readPrefs.spacing;
+}
+function renderPurpose() {
+  const overlay = document.querySelector("#purposeOverlay");
+  overlay.hidden = !purposeOpen;
+  if (!purposeOpen) { overlay.innerHTML = ""; return; }
+  const g = guidelineFor(lang);
+  overlay.innerHTML = `<div class="overlayBackdrop" data-purpose-dismiss>
+    <section class="purposeCard" role="dialog" aria-modal="true" aria-label="${esc(t().purposeTitle)}">
+      <h2>${esc(t().purposeTitle)}</h2><p class="purposeText">${esc(g.purpose)}</p>
+      <button id="purposeDismiss" class="primary">${esc(t().purposeDismiss)} → ${esc(t().daily)}</button>
+    </section></div>`;
+  overlay.querySelector("[data-purpose-dismiss]").onclick = dismissPurpose;
+}
+function dismissPurpose() {
+  purposeOpen = false; mode = "daily"; revealed = false; render();
+}
 function chrome() {
+  applyReadPrefs();
   document.documentElement.lang = lang;
   document.querySelector("#appTitle").textContent = t().title;
   document.querySelector("#appSub").textContent = t().sub;
@@ -111,6 +144,7 @@ function chrome() {
   sb.textContent = "⚙ " + t().settings;
   sb.setAttribute("aria-label", t().settings);
   sb.setAttribute("aria-expanded", settingsOpen ? "true" : "false");
+  renderPurpose();
   renderSettings();
   document.querySelectorAll(".tabs button").forEach(b => {
     b.textContent = t()[b.dataset.mode];
@@ -121,6 +155,11 @@ function chrome() {
 document.querySelector("#settingsBtn").onclick = () => {
   settingsOpen = !settingsOpen; confirmReset = null; render();
 };
+function readOption(group, value, label) {
+  const active = readPrefs[group] === value;
+  return `<button data-read-${group}="${value}" class="${active ? "active" : ""}" aria-pressed="${active}">${label}</button>`;
+}
+function closeSettings() { settingsOpen = false; confirmReset = null; render(); }
 function renderSettings() {
   const panel = document.querySelector("#settingsPanel");
   panel.hidden = !settingsOpen;
@@ -139,18 +178,40 @@ function renderSettings() {
       <p>${confirmReset === "hidden" ? t().confirmResetHidden : t().confirmResetBookmarks}</p>
       <div class="actions"><button id="confirmResetBtn" class="primary">${t().confirm}</button>
       <button id="cancelResetBtn">${t().cancel}</button></div></div>` : "";
-  panel.innerHTML = `<div class="box box-settings"><h3>${t().settings}</h3>
+  panel.innerHTML = `<div class="overlayBackdrop" data-settings-backdrop>
+    <section class="settingsCard" role="dialog" aria-modal="true" aria-label="${esc(t().settings)}">
+    <div class="settingsHead"><h2>${t().settings}</h2>
+      <button id="settingsClose" aria-label="${esc(t().close)}">×</button></div>
+    <div class="settingsScroll">
     <div class="manageRow"><span>${t().language}</span>
       <button id="langToggle" aria-label="${lang === "en" ? "Switch to Korean" : "Switch to English"}">${lang === "en" ? "한국어" : "English"}</button></div>
+    <h3 class="manageTheme">${t().easierRead}</h3>
+    <div class="readGroup"><span>${t().textSize}</span><div class="chips">
+      ${readOption("size", "normal", t().normal)}${readOption("size", "large", t().large)}${readOption("size", "extra-large", t().extraLarge)}</div></div>
+    <div class="readGroup"><span>${t().colorTheme}</span><div class="chips">
+      ${readOption("theme", "warm", t().warm)}${readOption("theme", "high-contrast", t().highContrast)}${readOption("theme", "dark", t().dark)}</div></div>
+    <div class="readGroup"><span>${t().lineSpacing}</span><div class="chips">
+      ${readOption("spacing", "compact", t().compact)}${readOption("spacing", "normal", t().normal)}${readOption("spacing", "relaxed", t().relaxed)}</div></div>
     <h3 class="manageTheme">${t().manage}</h3><p class="hint">${t().manageHint}</p>
     ${groups}
     <div class="actions"><button id="resetHidden">${t().resetHidden}</button>
     <button id="resetBookmarks">${t().resetBookmarks}</button></div>
-    ${confirmBox}</div>`;
+    ${confirmBox}
+    </div></section></div>`;
+  panel.querySelector("[data-settings-backdrop]").onclick = e => {
+    if (e.target === e.currentTarget) closeSettings();
+  };
+  panel.querySelector("#settingsClose").onclick = closeSettings;
   panel.querySelector("#langToggle").onclick = () => {
     lang = lang === "en" ? "ko" : "en";
     save("apologetics-lang-v1", lang); render();
   };
+  for (const group of ["size", "theme", "spacing"]) {
+    panel.querySelectorAll(`[data-read-${group}]`).forEach(b => b.onclick = () => {
+      readPrefs[group] = b.dataset["read" + group[0].toUpperCase() + group.slice(1)];
+      save("apologetics-read-v1", readPrefs); render();
+    });
+  }
   panel.querySelectorAll("[data-hide]").forEach(b => b.onclick = () => {
     const id = b.dataset.hide;
     if (off[id]) delete off[id]; else off[id] = true;
@@ -172,6 +233,11 @@ function renderSettings() {
   const xb = panel.querySelector("#cancelResetBtn");
   if (xb) xb.onclick = () => { confirmReset = null; render(); };
 }
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (purposeOpen) dismissPurpose();
+  else if (settingsOpen) closeSettings();
+});
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   mode = b.dataset.mode; revealed = false; render();
 });
@@ -341,7 +407,11 @@ function bindTestChips() {
 }
 
 function renderSheet() {
-  const filters = [["all", t().all], ["bookmarked", "★ " + t().bookmarked], ["off", t().offFilter]];
+  const counts = topicCounts(all, off);
+  const filters = [["all", `${t().all} (${all.length})`],
+    ...CONTENT.themes.map(th => ["theme:" + th,
+      `${themeLabel(th, lang)} (${counts.find(c => c.theme === th).total})`]),
+    ["bookmarked", "★ " + t().bookmarked], ["off", t().offFilter]];
   app.innerHTML =
     `<input type="search" id="search" aria-label="${esc(t().searchPh)}" placeholder="${esc(t().searchPh)}" value="${esc(sheetQuery)}">
      <p class="hint">${t().searchHint}</p>
@@ -354,6 +424,7 @@ function renderSheet() {
   const draw = () => {
     sheetQuery = document.querySelector("#search").value.trim();
     let base = all;
+    if (sheetFilter.startsWith("theme:")) base = all.filter(q => q.theme === sheetFilter.slice(6));
     if (sheetFilter === "bookmarked") base = all.filter(q => bookmarks[q.id]);
     if (sheetFilter === "off") base = all.filter(q => off[q.id]);
     let results, ranked = null;

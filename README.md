@@ -70,6 +70,12 @@ v0.5.0: topics and daily. Clear topic names with descriptions and counts,
 cycle, merged Ask/Cheatsheet search, bookmarks filter, manage On/Off,
 Key Moves box removed.
 
+v0.7.0: popup and readable. Startup Guideline purpose popup (no 5 steps),
+click dismiss to Daily; Guideline tab remains. Cheatsheet topic tabs.
+Settings is a dismissible overlay with Easier Read text size, color, and
+line spacing, plus manage/reset. Evidence answer revised around the
+"prove God scientifically" chain. Full Korean.
+
 v0.6.0: settings and Reformed Doctrine. Daily first with reveal and star,
 no Next/Try again; Settings gear with Korean toggle, grouped hide/show
 manage, reset hidden/bookmarks with confirmation; no On toggle next to

@@ -33,3 +33,7 @@ regeneration/repentance, assurance/perseverance, covenant/election/common
 grace, law/gospel/means of grace. Scripture first, then
 Westminster/Heidelberg/Belgic where accurate; do not make things up.
 Neo-Calvinist thinkers deferred, too advanced for easily digestible core.
+
+
+v0.7.0: startup purpose popup dismisses to Daily; settings overlay modal;
+Easier Read persisted; cheatsheet topic tabs; evidence chain revised.
