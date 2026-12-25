@@ -107,3 +107,18 @@ html[data-read-theme="dark"] .tabs button.active,html[data-read-theme="dark"] .a
 html[data-read-theme="dark"] .actions{background:rgba(17,24,39,.94)}
 html[data-read-theme="dark"] mark{background:#854d0e;color:#fff}
 @media(max-width:560px){.overlayBackdrop{align-items:flex-end;padding:10px}.purposeCard,.settingsCard{max-height:92dvh}.purposeText{font-size:1.12rem}}
+
+/* v0.8 say-it bubble, deliberate hide, hidden-only settings */
+.metaRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
+.hideBtn{border:1.5px solid #9a3412;background:#fff;color:#9a3412;border-radius:999px;font:inherit;font-size:.8rem;font-weight:750;padding:4px 11px;cursor:pointer;white-space:nowrap}
+.sayBubble{position:relative;background:#fff;border:2px solid #a16207;border-radius:16px;padding:10px 14px;margin:4px 0 2px}
+.sayBubble:after{content:"";position:absolute;left:28px;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2px solid #a16207;border-bottom:2px solid #a16207;transform:rotate(45deg)}
+.sayBubble ol{margin:2px 0;padding-left:20px}
+.sheetSay{display:block;margin:9px 0 7px;line-height:1.5}
+.expandHint{display:block;color:#555;font-size:.88rem;font-weight:700;margin-top:8px}
+html[data-read-theme="dark"] .sayBubble,html[data-read-theme="dark"] .sayBubble:after{background:#111827}
+html[data-read-theme="dark"] .hideBtn{background:#1f2937;color:#fdba74;border-color:#fdba74}
+html[data-read-theme="dark"] .expandHint{color:#cbd5e1}
+html[data-read-theme="high-contrast"] .sayBubble,html[data-read-theme="high-contrast"] .sayBubble:after{background:#fff;border-color:#000}
+html[data-read-theme="high-contrast"] .hideBtn{background:#fff;color:#000;border-color:#000}
+html[data-read-theme="high-contrast"] .expandHint{color:#000}

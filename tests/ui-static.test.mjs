@@ -1,13 +1,13 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("PWA and relative paths, v0.7.0 cache v9, daily first, settings gear", () => {
+test("PWA and relative paths, v0.8.0 cache v10, daily first, settings gear", () => {
   const h = read("index.html");
   assert.match(h, /apple-mobile-web-app-capable/);
   assert.match(h, /manifest\.webmanifest/);
   assert.doesNotMatch(h, /href="\//);
-  assert.match(h, /v0\.7\.0/);
-  assert.match(read("service-worker.js"), /apologetics-trainer-v9/);
+  assert.match(h, /v0\.8\.0/);
+  assert.match(read("service-worker.js"), /apologetics-trainer-v10/);
   assert.match(read("service-worker.js"), /content-ko\.js/);
   for (const mode of ["learn", "test", "daily", "cheatsheet", "guideline"]) {
     assert.ok(h.includes(`data-mode="${mode}"`), mode);
@@ -18,12 +18,13 @@ test("PWA and relative paths, v0.7.0 cache v9, daily first, settings gear", () =
   assert.ok(h.indexOf('data-mode="learn"') < h.indexOf('data-mode="test"'));
   assert.doesNotMatch(h, /Shared Principles|Opponent pack|Progress by theme|Export my notes/);
 });
-test("simplified: star, try again, next only; removed options gone", () => {
+test("simplified: star, Test me, next only; removed options gone", () => {
   const m = read("js/main.js"), h = read("index.html"), all = m + h;
-  for (const s of ["☆", "★", "data-star", "Try again", "다시 시도", "apologetics-bookmarks-v1"]) {
+  for (const s of ["☆", "★", "data-star", "Test me!", "시험해 보세요!", "apologetics-bookmarks-v1"]) {
     assert.ok(all.includes(s), s);
   }
-  assert.match(m, /id="tryAgain"/);
+  assert.match(m, /id="testMe"/);
+  assert.doesNotMatch(m, /Try again|다시 시도|id="tryAgain"/);
   assert.match(m, /id="next"/);
   for (const bad of ["Verse drill", "Follow-up drill", "Copy answer", "Hard",
     "Got it", "Next question", "Highlight selection", "My note", "Edit my copy",
@@ -43,7 +44,7 @@ test("test three types, reveal correct + why + automatic follow-up + verses", ()
     assert.ok(m.includes(s), s);
   }
   const testFn = m.slice(m.indexOf("function renderTest"), m.indexOf("function bindTestChips"));
-  assert.match(testFn, /correctBox\(q\) \+ whyBox\(q\) \+ followupBox\(q\) \+ verseBox\(q\)/);
+  assert.match(testFn, /correctBox\(q\) \+ whyBox\(q\) \+ sayBox\(q\) \+ followupBox\(q\) \+ verseBox\(q\)/);
   assert.doesNotMatch(testFn, /fullBoxes\(q\)/);
   assert.match(m, /<ul>\$\{L\(q\)\.why/); // why as bulleted list
 });
@@ -72,8 +73,8 @@ test("guideline one clickable box transitions through 5 steps", () => {
 test("merged ask/search, settings manage, learn topics, accessibility", () => {
   const m = read("js/main.js"), h = read("index.html"), css = read("styles.css");
   for (const s of ["askAnswers", "closestTopics", "Best match", "data-sheet-filter",
-    "dailyAnswer", "Daily question", "오늘의 질문", "data-hide", "apologetics-off-v1",
-    "renderSettings", "settingsPanel", "Manage questions", "질문 관리",
+    "dailyAnswer", "Daily question", "오늘의 질문", "data-hide-question", "data-unhide", "apologetics-off-v1",
+    "renderSettings", "settingsPanel", "Hidden questions", "숨긴 질문",
     "data-learn-topic", "topicCounts", "All Questions",
     "aria-pressed", "aria-label", "올바른 대답", "이것이 옳은 이유", "apologetics-lang-v1"]) {
     assert.ok((m + h).includes(s), s);
@@ -97,8 +98,8 @@ test("settings reset confirmation, daily reveal no next, counts, no on toggle", 
   assert.ok(!m.includes("topicInfo") && !m.includes("allQuestionsInfo"), "descriptions removed");
   const dailyFn = m.slice(m.indexOf("function renderDaily"), m.indexOf("function renderTest"));
   assert.match(dailyFn, /id="reveal"/);
-  assert.match(dailyFn, /correctBox\(q\) \+ whyBox\(q\) \+ verseBox\(q\) \+ followupBox\(q\)/);
-  assert.doesNotMatch(dailyFn, /actions\(\)|tryAgain|id="next"|bindActions/);
+  assert.match(dailyFn, /correctBox\(q\) \+ whyBox\(q\) \+ sayBox\(q\) \+ verseBox\(q\) \+ followupBox\(q\)/);
+  assert.doesNotMatch(dailyFn, /actions\(\)|testMe|id="next"|bindActions/);
   assert.match(m, /let mode = "daily"/);
   // test category counts, enabled only
   assert.match(m, /\$\{t\(\)\.all\} \(\$\{enabled\.length\}\)/);
@@ -112,7 +113,7 @@ test("settings reset confirmation, daily reveal no next, counts, no on toggle", 
 test("startup purpose popup, settings overlay, easier read, cheatsheet topic tabs", () => {
   const m = read("js/main.js"), h = read("index.html"), css = read("styles.css");
   for (const x of ["purposeOverlay", "purposeOpen = true", "renderPurpose", "dismissPurpose",
-    'mode = "daily"', "Click to dismiss", "눌러서 닫기", "guidelineFor(lang)",
+    'mode = "daily"', "Go to Daily.", "오늘의 질문으로 가기", "guidelineFor(lang)",
     "overlayBackdrop", "settingsCard", "settingsScroll", "settingsClose",
     "data-settings-backdrop", '"Escape"', "closeSettings",
     "Easier Read", "읽기 쉽게", "apologetics-read-v1", "applyReadPrefs",
@@ -131,4 +132,44 @@ test("startup purpose popup, settings overlay, easier read, cheatsheet topic tab
   // guideline tab still revisits 5 steps
   assert.match(m, /function renderGuideline/);
   assert.match(m, /g\.steps\[guideStep\]/);
+});
+
+test("say-it bubble everywhere, cheatsheet say first expand, hidden-only settings, Test me", () => {
+  const m = read("js/main.js"), css = read("styles.css");
+  for (const x of ["function sayBox", "sayBubble", "sheetSay", "expandHint",
+    "Tap to expand for the full answer", "눌러서 전체 답 보기",
+    "data-hide-question", "data-unhide", "hiddenQuestions", "Only hidden questions are listed here",
+    "여기에는 숨긴 질문만 나옵니다", "No questions are hidden.", "숨긴 질문이 없습니다.",
+    'testMe:"Test me!"', 'testMe:"시험해 보세요!"', 'id="testMe"',
+    'purposeDismiss:"Go to Daily."', 'purposeDismiss:"오늘의 질문으로 가기"']) {
+    assert.ok(m.includes(x), x);
+  }
+  // Every reveal path includes the bubble, including evidence in Daily/Test.
+  assert.match(m, /function fullBoxes[\s\S]*sayBox\(q, term\)/);
+  const dailyFn = m.slice(m.indexOf("function renderDaily"), m.indexOf("function renderTest"));
+  const testFn = m.slice(m.indexOf("function renderTest"), m.indexOf("function bindTestChips"));
+  assert.match(dailyFn, /sayBox\(q\)/);
+  assert.match(testFn, /sayBox\(q\)/);
+  // Cheatsheet summary: question, then substantial Say it, then expand hint;
+  // expanded area reveals Correct, Why, Verses, Follow-up.
+  const sheetFn = m.slice(m.indexOf("function renderSheet"), m.indexOf("function renderGuideline"));
+  assert.ok(sheetFn.indexOf("questionSmall") < sheetFn.indexOf("sheetSay"));
+  assert.ok(sheetFn.indexOf("sheetSay") < sheetFn.indexOf("expandHint"));
+  assert.ok(sheetFn.indexOf("expandHint") < sheetFn.indexOf("correctBox(q, sheetQuery)"));
+  assert.match(sheetFn, /v\.sayIt\.map\(line => mark\(line, sheetQuery\)\)\.join\(" "\)/);
+  assert.match(sheetFn, /correctBox\(q, sheetQuery\)\}\$\{whyBox\(q, sheetQuery\)\}\$\{verseBox\(q, sheetQuery\)\}\$\{followupBox\(q, sheetQuery\)/);
+  // Settings lists hidden only; hiding is a deliberate Hide button, no On toggle.
+  const settingsFn = m.slice(m.indexOf("function renderSettings"), m.indexOf('document.addEventListener("keydown"'));
+  assert.match(settingsFn, /all\.filter\(q => isOff\(q\)\)/);
+  assert.doesNotMatch(settingsFn, /all\.filter\(q => q\.theme === th\)/);
+  assert.match(settingsFn, /data-unhide/);
+  assert.doesNotMatch(m, /data-toggle|On\/Off|tryAgain|Try again/);
+  // Test me goes to Test tab with same current question, recall hidden again.
+  const bindFn = m.slice(m.indexOf("function bindActions"), m.indexOf("function emptyBox"));
+  const testMeFn = bindFn.slice(0, bindFn.indexOf('const next'));
+  assert.match(testMeFn, /mode = "test"; testType = "all";[\s\S]*revealed = false/);
+  assert.doesNotMatch(testMeFn, /current =/);
+  // Popup button is exactly Go to Daily. (Korean equivalent), no extra label.
+  assert.match(m, /id="purposeDismiss" class="primary">\$\{esc\(t\(\)\.purposeDismiss\)\}<\/button>/);
+  assert.ok(css.includes(".sayBubble") && css.includes(".hideBtn"));
 });

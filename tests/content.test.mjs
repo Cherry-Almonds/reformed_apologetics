@@ -180,16 +180,44 @@ test("guideline purpose popup text both languages, no steps in purpose", () => {
 test("evidence chain internal inconsistencies, prove scientifically, Korean", () => {
   const q = answerById("evidence"), k = KO.questions.evidence;
   for (const term of ["Prove God scientifically", "fails itself", "category mistake",
-    "logic, morality, and knowledge", "creation, conscience, Christ, and Scripture",
-    "unfalsifiable", "not irrational"]) {
+    "logic and morality", "creation, conscience, Christ, and Scripture",
+    "unfalsifiable", "does not make a belief irrational"]) {
     assert.ok(JSON.stringify(q).includes(term), term);
   }
   assert.deepEqual(q.verses.map(v => v.ref),
     ["Psalm 19:1", "Romans 1:20", "Hebrews 11:1", "1 Peter 3:15"]);
   assert.equal(k.versePhrases.length, 4);
-  for (const term of ["과학적으로 증명", "스스로 실패", "범주의 잘못", "반증할 수 없"]) {
+  for (const term of ["과학적으로 증명", "스스로 실패", "종류가 다른 것", "실험실에서 검사할 수 없다고"]) {
     assert.ok(JSON.stringify(k).includes(term), term);
   }
   assert.ok(searchAnswers(answers(), "unfalsifiable").some(x => x.id === "evidence"));
   assert.ok(searchAnswers(answers(), "과학적으로 증명").some(x => x.id === "evidence"));
+});
+
+test("plain language limits and natural Korean, all 36 reviewed", () => {
+  const words = x => x.trim().split(/\s+/).length;
+  for (const q of CONTENT.questions) {
+    assert.ok(q.correct.length <= 285, q.id + " correct length " + q.correct.length);
+    for (const sentence of sentences(q.correct)) assert.ok(words(sentence) <= 28, q.id + ": " + sentence);
+    assert.ok(q.why.join(" ").length <= 765, q.id + " why length");
+    for (const bullet of q.why) for (const sentence of sentences(bullet))
+      assert.ok(words(sentence) <= 28, q.id + " why sentence: " + sentence);
+    assert.equal(q.sayIt.length, 3, q.id + " say-it bubble lines");
+    for (const line of q.sayIt) assert.ok(words(line) <= 24, q.id + " say: " + line);
+    assert.ok(q.sayIt.join(" ").length >= 90, q.id + " say-it substantial in cheatsheet");
+    assert.ok(words(q.followupAnswer) <= 85, q.id + " follow-up length");
+    const k = KO.questions[q.id];
+    assert.equal(sentences(k.correct).length, 2, q.id + " ko correct sentences");
+    assert.ok(k.correct.length <= 175, q.id + " ko correct length " + k.correct.length);
+    assert.ok(k.why.join(" ").length <= 485, q.id + " ko why length");
+    assert.equal(k.sayIt.length, 3, q.id + " ko say-it bubble lines");
+    for (const line of k.sayIt) assert.ok(/[가-힣]/.test(line), q.id + " ko say");
+    assert.ok(k.sayIt.join(" ").length >= 55, q.id + " ko say-it substantial");
+  }
+  const koText = JSON.stringify(KO);
+  for (const awkward of ["숨 쉬어 주", "셈해", "접붙", "유효한 부르심", "거짓 고백자", "과학만 셈", "범주의 잘못"])
+    assert.ok(!koText.includes(awkward), "awkward Korean removed: " + awkward);
+  const enText = JSON.stringify(CONTENT.questions);
+  for (const confusing of ["self-attesting", "disordered desires", "false professors", "bodily autonomy", "magisterium"])
+    assert.ok(!enText.includes(confusing), "confusing term simplified: " + confusing);
 });

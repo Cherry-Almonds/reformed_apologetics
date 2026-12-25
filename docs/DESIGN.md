@@ -4,22 +4,23 @@ Daily, Learn, Test, Cheatsheet, Guideline. One hard question -> one holistic
 correct answer, always 2 sentences. Presuppositional first, evidential
 support. Simple language without sacrificing salient points. No scores.
 
-Keep only: star bookmark next to the question, Try again / Next, automatic
+Keep only: star bookmark next to the question, Test me! / Next, automatic
 follow-up after reveal, verses inside the answer. No drills, copy, grading,
 progress, opponent packs, or local notes/highlight/edit.
 
 Daily first: date-seeded permutation, no repeats per cycle, reshuffle next
 cycle, respects hidden. Hidden answer, Reveal like Test, star bookmark,
-no Next/Try again.
+no Next/Test me.
 Learn: topic cards, name and enabled/total count only, no descriptions.
 Test: three types (All, By theme, Bookmarked) with enabled counts on every
 category, recall out loud, reveal Correct + Why bullets + follow-up + verses.
-Cheatsheet: merged Ask/Search, best answer first, expandable results,
-All/Bookmarked/Hidden filters.
-Settings gear panel: Korean toggle, Manage questions hide/show grouped by
-topic, reset hidden and reset bookmarks each with confirmation. No On
-toggle next to questions; hidden skipped in Daily/Learn/Test, searchable
-dimmed in Cheatsheet.
+Cheatsheet: merged Ask/Search, best answer first, substantial Say it like
+this bubble first in each result, expand for Correct/Why/Verses/Follow-up,
+topic tabs plus Bookmarked/Hidden filters.
+Settings overlay: Korean toggle, Easier Read, hidden questions only
+listed for unhiding, reset unhide/bookmarks each with confirmation.
+Deliberate Hide from question/Cheatsheet, no accidental On toggle; hidden
+skipped in Daily/Learn/Test, searchable dimmed in Cheatsheet.
 Guideline: one clickable box, 5 steps, click transitions to the next step.
 Compact collected boxes, sticky actions, no wall of text, not collapsible;
 mobile scrolling acceptable but minimized.
@@ -37,3 +38,8 @@ Neo-Calvinist thinkers deferred, too advanced for easily digestible core.
 
 v0.7.0: startup purpose popup dismisses to Daily; settings overlay modal;
 Easier Read persisted; cheatsheet topic tabs; evidence chain revised.
+
+v0.8.0: Say-it bubble everywhere including evidence Daily/Test reveal;
+cheatsheet Say-it first then expand; popup button "Go to Daily.";
+hidden-only settings; Test me! to Test tab same question; all 36 answers
+plain-language reviewed EN/KO with length/simplicity tests.

@@ -5,17 +5,17 @@ import { answers, localize, guidelineFor, themeLabel, topicCounts,
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.7.0",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.8.0",
     learn:"Learn", test:"Test", daily:"Daily", cheatsheet:"Cheatsheet", guideline:"Guideline",
     question:"Question", correct:"Correct response", why:"Why this is correct",
     sayIt:"Say it like this", verses:"Memory verses (ESV)",
     followup:"Follow-up critique", followupAnswer:"Correct answer",
-    tryAgain:"Try again", next:"Next", reveal:"Reveal correct answer",
+    testMe:"Test me!", next:"Next", reveal:"Reveal correct answer",
     recall:"Say your answer out loud, then reveal.",
     all:"All", byTheme:"By theme", bookmarked:"Bookmarked", offFilter:"Hidden",
     allQuestions:"All Questions", settings:"Settings", language:"Language",
-    manage:"Manage questions", manageHint:"Hidden questions are skipped in Daily, Learn, and Test. They stay searchable in Cheatsheet.",
-    hide:"Hide", show:"Show", hidden:"Hidden",
+    manage:"Hidden questions", manageHint:"Only hidden questions are listed here. Unhide one to bring it back to Daily, Learn, and Test.",
+    hide:"Hide", unhide:"Unhide", show:"Show", hidden:"Hidden", expand:"Tap to expand for the full answer",
     resetHidden:"Reset hidden questions", resetBookmarks:"Reset bookmarks",
     confirmResetHidden:"Show all hidden questions again?",
     confirmResetBookmarks:"Remove all bookmarks?",
@@ -26,7 +26,7 @@ const UI = {
     allOff:"All questions are hidden. Show some again in Settings.",
     topicEmpty:"No enabled questions in this topic. Show some again in Settings.",
     searchPh:"Ask a question, or search keywords, arguments, verses...",
-    searchHint:"Best answer first. Tap a result to expand. ☆ bookmarks. Hide questions in Settings.",
+    searchHint:"Best answer first. Say it like this comes first. Tap a result to expand. ☆ bookmarks. Use Hide only when you mean to skip a question.",
     noMatches:"No close answer yet. Closest topics:",
     allThemes:"All topics", step:"Step", of:"of", tapNext:"Tap this box for the next step",
     back:"Back", restart:"Start again", do:"Do", say:"Say", avoid:"Avoid", verse:"Verse",
@@ -35,22 +35,22 @@ const UI = {
     bestMatch:"Best match", otherMatches:"Other close answers",
     offline:"iPhone offline: Safari Share → Add to Home Screen, open once online, then use offline.",
     starOn:"Bookmarked", starOff:"Bookmark this question",
-    purposeTitle:"Guideline", purposeDismiss:"Click to dismiss",
+    purposeTitle:"Guideline", purposeDismiss:"Go to Daily.",
     easierRead:"Easier Read", textSize:"Text size", colorTheme:"Color",
     lineSpacing:"Line spacing", normal:"Normal", large:"Large", extraLarge:"Extra large",
     warm:"Warm", highContrast:"High contrast", dark:"Dark",
     compact:"Compact", relaxed:"Relaxed" },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.7.0",
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.8.0",
     learn:"배우기", test:"시험", daily:"오늘의 질문", cheatsheet:"요약표", guideline:"지침",
     question:"질문", correct:"올바른 대답", why:"이것이 옳은 이유",
     sayIt:"이렇게 말하십시오", verses:"암송 구절 (ESV)",
     followup:"후속 비판", followupAnswer:"올바른 답",
-    tryAgain:"다시 시도", next:"다음", reveal:"올바른 답 보기",
+    testMe:"시험해 보세요!", next:"다음", reveal:"올바른 답 보기",
     recall:"답을 소리 내어 말한 뒤 공개하십시오.",
     all:"전체", byTheme:"주제별", bookmarked:"북마크", offFilter:"숨김",
     allQuestions:"모든 질문", settings:"설정", language:"언어",
-    manage:"질문 관리", manageHint:"숨긴 질문은 오늘의 질문, 배우기, 시험에서 건너뜁니다. 요약표에서는 계속 검색할 수 있습니다.",
-    hide:"숨기기", show:"보이기", hidden:"숨김",
+    manage:"숨긴 질문", manageHint:"여기에는 숨긴 질문만 나옵니다. 다시 보이게 하면 오늘의 질문, 배우기, 시험에 돌아옵니다.",
+    hide:"숨기기", unhide:"다시 보이기", show:"보이기", hidden:"숨김", expand:"눌러서 전체 답 보기",
     resetHidden:"숨긴 질문 초기화", resetBookmarks:"북마크 초기화",
     confirmResetHidden:"숨긴 질문을 모두 다시 보이게 하겠습니까?",
     confirmResetBookmarks:"북마크를 모두 지우겠습니까?",
@@ -61,7 +61,7 @@ const UI = {
     allOff:"모든 질문이 숨겨져 있습니다. 설정에서 일부를 다시 보이게 하십시오.",
     topicEmpty:"이 주제에 켜진 질문이 없습니다. 설정에서 일부를 다시 보이게 하십시오.",
     searchPh:"질문을 입력하거나 핵심어, 논증, 구절을 검색...",
-    searchHint:"가장 좋은 답이 먼저 나옵니다. 결과를 눌러 펼치십시오. ☆는 북마크입니다. 질문은 설정에서 숨기십시오.",
+    searchHint:"가장 좋은 답이 먼저 나옵니다. 이렇게 말하십시오가 먼저 보입니다. 결과를 눌러 펼치십시오. ☆는 북마크입니다. 질문을 건너뛰려 할 때만 숨기기를 누르십시오.",
     noMatches:"아직 가까운 답이 없습니다. 가장 가까운 주제:",
     allThemes:"모든 주제", step:"단계", of:"/", tapNext:"다음 단계를 보려면 이 상자를 누르십시오",
     back:"뒤로", restart:"처음부터", do:"할 일", say:"말할 것", avoid:"피할 것", verse:"구절",
@@ -70,7 +70,7 @@ const UI = {
     bestMatch:"가장 좋은 일치", otherMatches:"다른 가까운 답",
     offline:"iPhone 오프라인: Safari 공유 → 홈 화면에 추가, 온라인으로 한 번 연 뒤 오프라인으로 사용하십시오.",
     starOn:"북마크됨", starOff:"이 질문 북마크",
-    purposeTitle:"지침", purposeDismiss:"눌러서 닫기",
+    purposeTitle:"지침", purposeDismiss:"오늘의 질문으로 가기",
     easierRead:"읽기 쉽게", textSize:"글자 크기", colorTheme:"색상",
     lineSpacing:"줄 간격", normal:"보통", large:"크게", extraLarge:"아주 크게",
     warm:"따뜻하게", highContrast:"고대비", dark:"어둡게",
@@ -127,7 +127,7 @@ function renderPurpose() {
   overlay.innerHTML = `<div class="overlayBackdrop" data-purpose-dismiss>
     <section class="purposeCard" role="dialog" aria-modal="true" aria-label="${esc(t().purposeTitle)}">
       <h2>${esc(t().purposeTitle)}</h2><p class="purposeText">${esc(g.purpose)}</p>
-      <button id="purposeDismiss" class="primary">${esc(t().purposeDismiss)} → ${esc(t().daily)}</button>
+      <button id="purposeDismiss" class="primary">${esc(t().purposeDismiss)}</button>
     </section></div>`;
   overlay.querySelector("[data-purpose-dismiss]").onclick = dismissPurpose;
 }
@@ -164,15 +164,16 @@ function renderSettings() {
   const panel = document.querySelector("#settingsPanel");
   panel.hidden = !settingsOpen;
   if (!settingsOpen) { panel.innerHTML = ""; return; }
-  const groups = CONTENT.themes.map(th => {
-    const rows = all.filter(q => q.theme === th).map(q => {
-      const v = L(q), hid = isOff(q);
-      return `<div class="manageRow${hid ? " isOff" : ""}"><span>${esc(v.topic)}</span>
-        <button data-hide="${esc(q.id)}" aria-pressed="${hid}"
-          aria-label="${hid ? t().show : t().hide}: ${esc(v.topic)}">${hid ? t().show : t().hide}</button></div>`;
+  const hiddenQuestions = all.filter(q => isOff(q));
+  const groups = hiddenQuestions.length ? CONTENT.themes.map(th => {
+    const rows = hiddenQuestions.filter(q => q.theme === th).map(q => {
+      const v = L(q);
+      return `<div class="manageRow"><span>${esc(v.topic)}</span>
+        <button data-unhide="${esc(q.id)}"
+          aria-label="${t().unhide}: ${esc(v.topic)}">${t().unhide}</button></div>`;
     }).join("");
-    return `<h3 class="manageTheme">${esc(themeLabel(th, lang))}</h3>${rows}`;
-  }).join("");
+    return rows ? `<h3 class="manageTheme">${esc(themeLabel(th, lang))}</h3>${rows}` : "";
+  }).join("") : `<p class="hint">${t().noOff}</p>`;
   const confirmBox = confirmReset ? `<div class="confirmBox" role="alertdialog"
       aria-label="${confirmReset === "hidden" ? t().confirmResetHidden : t().confirmResetBookmarks}">
       <p>${confirmReset === "hidden" ? t().confirmResetHidden : t().confirmResetBookmarks}</p>
@@ -212,14 +213,9 @@ function renderSettings() {
       save("apologetics-read-v1", readPrefs); render();
     });
   }
-  panel.querySelectorAll("[data-hide]").forEach(b => b.onclick = () => {
-    const id = b.dataset.hide;
-    if (off[id]) delete off[id]; else off[id] = true;
+  panel.querySelectorAll("[data-unhide]").forEach(b => b.onclick = () => {
+    delete off[b.dataset.unhide];
     save("apologetics-off-v1", off);
-    if (off[current.id]) {
-      const poolNow = enabledAnswers(all, off);
-      if (poolNow.length) current = nextAnswer(poolNow);
-    }
     render();
   });
   panel.querySelector("#resetHidden").onclick = () => { confirmReset = "hidden"; render(); };
@@ -248,11 +244,20 @@ function box(kind, label, inner) {
 function starBtn(q) {
   return `<button class="star" data-star="${esc(q.id)}" aria-pressed="${starred(q)}" aria-label="${starred(q) ? t().starOn : t().starOff}" title="${starred(q) ? t().starOn : t().starOff}">${starred(q) ? "★" : "☆"}</button>`;
 }
+function hideBtn(q) {
+  const hid = isOff(q), v = L(q);
+  return `<button class="hideBtn" data-hide-question="${esc(q.id)}" aria-pressed="${hid}"
+    aria-label="${hid ? t().unhide : t().hide}: ${esc(v.topic)}">${hid ? t().unhide : t().hide}</button>`;
+}
 function questionBox(q, term = "") {
   const v = L(q);
   return box("question", t().question,
-    `<p class="meta">${esc(v.themeLabel)}</p>
+    `<p class="metaRow"><span class="meta">${esc(v.themeLabel)}</span>${hideBtn(q)}</p>
      <p class="question">${starBtn(q)} “${mark(v.question, term)}”</p>`);
+}
+function sayBox(q, term = "") {
+  return box("say", t().sayIt,
+    `<div class="sayBubble"><ol>${L(q).sayIt.map(line => `<li>${mark(line, term)}</li>`).join("")}</ol></div>`);
 }
 function correctBox(q, term = "") {
   return box("correct", t().correct, `<p class="correct">${mark(L(q).correct, term)}</p>`);
@@ -271,13 +276,11 @@ function followupBox(q, term = "") {
      <p><strong>${t().followupAnswer}:</strong> ${mark(v.followupAnswer, term)}</p>`);
 }
 function fullBoxes(q, term = "") {
-  const v = L(q);
-  return correctBox(q, term) + whyBox(q, term) +
-    box("say", t().sayIt, `<ol>${v.sayIt.map(s => `<li>${mark(s, term)}</li>`).join("")}</ol>`) +
+  return correctBox(q, term) + whyBox(q, term) + sayBox(q, term) +
     verseBox(q, term) + followupBox(q, term);
 }
 function actions() {
-  return `<div class="actions"><button id="tryAgain">${t().tryAgain}</button><button id="next" class="primary">${t().next}</button></div>`;
+  return `<div class="actions"><button id="testMe">${t().testMe}</button><button id="next" class="primary">${t().next}</button></div>`;
 }
 function bindStars(root = document) {
   root.querySelectorAll("[data-star]").forEach(b => b.onclick = e => {
@@ -287,14 +290,28 @@ function bindStars(root = document) {
     save("apologetics-bookmarks-v1", bookmarks); render();
   });
 }
+function bindHide(root = document) {
+  root.querySelectorAll("[data-hide-question]").forEach(b => b.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const id = b.dataset.hideQuestion;
+    if (off[id]) delete off[id]; else off[id] = true;
+    save("apologetics-off-v1", off);
+    if (off[current.id]) {
+      const poolNow = enabledAnswers(all, off);
+      if (poolNow.length) current = nextAnswer(poolNow);
+      revealed = false;
+    }
+    render();
+  });
+}
 function learnPool() {
   const enabled = enabledAnswers(all, off);
   return learnTopic === "All" ? enabled : enabled.filter(q => q.theme === learnTopic);
 }
 function bindActions(list) {
-  const again = document.querySelector("#tryAgain");
-  if (again) again.onclick = () => {
-    if (mode === "learn") { mode = "test"; testType = "all"; }
+  const testMe = document.querySelector("#testMe");
+  if (testMe) testMe.onclick = () => {
+    mode = "test"; testType = "all";
     revealed = false; render(); window.scrollTo(0, 0);
   };
   const next = document.querySelector("#next");
@@ -341,7 +358,7 @@ function renderLearn() {
     if (poolNow.length) current = nextAnswer(poolNow, current && current.id);
     revealed = false; render();
   });
-  bindStars(); bindActions(p);
+  bindStars(); bindHide(); bindActions(p);
 }
 
 function renderDaily() {
@@ -352,10 +369,10 @@ function renderDaily() {
   if (!revealed) {
     body += `<div class="actions"><button id="reveal" class="primary">${t().reveal}</button></div>`;
   } else {
-    body += correctBox(q) + whyBox(q) + verseBox(q) + followupBox(q);
+    body += correctBox(q) + whyBox(q) + sayBox(q) + verseBox(q) + followupBox(q);
   }
   app.innerHTML = body;
-  bindStars();
+  bindStars(); bindHide();
   const reveal = document.querySelector("#reveal");
   if (reveal) reveal.onclick = () => { revealed = true; render(); };
 }
@@ -384,10 +401,10 @@ function renderTest() {
   if (!revealed) {
     body += `<div class="actions"><button id="reveal" class="primary">${t().reveal}</button></div>`;
   } else {
-    body += correctBox(q) + whyBox(q) + followupBox(q) + verseBox(q);
+    body += correctBox(q) + whyBox(q) + sayBox(q) + followupBox(q) + verseBox(q);
   }
   app.innerHTML = body + actions();
-  bindTestChips(); bindStars(); bindActions(p);
+  bindTestChips(); bindStars(); bindHide(); bindActions(p);
   const reveal = document.querySelector("#reveal");
   if (reveal) reveal.onclick = () => { revealed = true; render(); };
 }
@@ -446,12 +463,13 @@ function renderSheet() {
       const head = sheetQuery && i === 0 ? `<h2 class="askHead">${t().bestMatch}</h2>`
         : sheetQuery && i === 1 ? `<h2 class="askHead">${t().otherMatches}</h2>` : "";
       return head + `<details class="result${isOff(q) ? " isOff" : ""}"${sheetQuery && i === 0 ? " open" : ""}>
-       <summary>${starBtn(q)}<strong>${mark(v.topic, sheetQuery)}</strong> • ${esc(v.themeLabel)}${isOff(q) ? " • " + t().hidden : ""}<br>
-       <span class="questionSmall">“${mark(v.question, sheetQuery)}”</span><br>
-       <span>${mark(v.correct, sheetQuery)}</span></summary>
-       ${questionBox(q, sheetQuery)}${fullBoxes(q, sheetQuery)}</details>`;
+       <summary>${starBtn(q)}<strong>${mark(v.topic, sheetQuery)}</strong> • ${esc(v.themeLabel)}${isOff(q) ? " • " + t().hidden : ""} ${hideBtn(q)}<br>
+       <span class="questionSmall">“${mark(v.question, sheetQuery)}”</span>
+       <span class="sayBubble sheetSay"><strong>${t().sayIt}:</strong> ${v.sayIt.map(line => mark(line, sheetQuery)).join(" ")}</span>
+       <span class="expandHint">${t().expand}</span></summary>
+       ${questionBox(q, sheetQuery)}${correctBox(q, sheetQuery)}${whyBox(q, sheetQuery)}${verseBox(q, sheetQuery)}${followupBox(q, sheetQuery)}</details>`;
     }).join("");
-    bindStars(sheet);
+    bindStars(sheet); bindHide(sheet);
   };
   document.querySelector("#search").oninput = draw;
   draw();

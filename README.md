@@ -9,7 +9,7 @@ EN / 한국어 toggle with full Korean content; verse references stay in English
 
 - Daily (first tab): one date-seeded randomized question a day, no repeats
   until every enabled question has appeared, then reshuffle. Hidden answer,
-  Reveal button like Test, star bookmark, no Next / Try again.
+  Reveal button like Test, star bookmark, no Next / Test me.
 - Learn: topic cards with name and enabled/total count only, plus All
   Questions. Boxed Question, Correct response, Why bullets, Say it like
   this, Memory verses (ESV), Follow-up critique.
@@ -17,15 +17,18 @@ EN / 한국어 toggle with full Korean content; verse references stay in English
   every category. Say the answer out loud, reveal Correct + Why, then
   follow-up and verses automatically.
 - Cheatsheet: Ask/Search merged. Type a question or keywords; best answer
-  first, expandable results, synonyms and verse references, Korean terms.
-  Filters: All, Bookmarked, Hidden.
+  first. Each result shows a substantial Say it like this bubble first;
+  expand for Correct, Why, Verses, and Follow-up. Topic tabs plus
+  Bookmarked and Hidden filters.
 - Guideline: one clickable workflow box, 5 steps. Click to move to next step.
 - ☆ bookmarks next to the question. No On toggle next to questions.
-- Settings (⚙): Korean toggle, Manage questions hide/show grouped by
-  topic, reset hidden questions and reset bookmarks, each with a
-  confirmation. Hidden questions are skipped in Daily, Learn, and Test;
-  they stay searchable, dimmed, in Cheatsheet.
-- Compact collected boxes, sticky Try again / Next actions, no wall of
+- Settings (⚙) overlay: Korean toggle, Easier Read, and only the hidden
+  questions listed for unhiding (empty state when none), plus reset
+  unhide and reset bookmarks, each with a confirmation. Hide deliberately
+  from a question or Cheatsheet result; there is no accidental On toggle.
+  Hidden questions are skipped in Daily, Learn, and Test; they stay
+  searchable, dimmed, in Cheatsheet.
+- Compact collected boxes, sticky Test me! / Next actions, no wall of
   text. Mobile scrolling is minimized, not collapsible sections.
 
 Topics: Knowing God, Trusting the Bible, Jesus and Salvation, Christian
@@ -81,3 +84,12 @@ no Next/Try again; Settings gear with Korean toggle, grouped hide/show
 manage, reset hidden/bookmarks with confirmation; no On toggle next to
 questions; topic name and count only; test category counts; compact
 sticky layout; 10 Reformed Doctrine core questions, full Korean, 36 total.
+
+v0.8.0: say it, simple. Say it like this bubble on every question in Learn,
+Daily and Test reveal, and Cheatsheet; Cheatsheet shows the substantial
+Say-it bubble first and expands to the full answer. Startup popup button
+is simply "Go to Daily." Settings lists hidden questions only for
+unhiding; Hide is deliberate from the question/Cheatsheet. Try again is
+now "Test me!", going to the Test tab with the same question. All 36
+answers reviewed for plain short sentences without losing doctrine, and
+Korean checked for natural complete translation.
