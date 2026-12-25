@@ -59,7 +59,7 @@ v1.0.0: exact purpose popup once per local day; Guideline shared card
 renderer; Daily queue state; versioned/sanitized storage migration; modal
 focus trap/restore; safe search highlight; dead code removed; SW v12.
 
-v1.1.1: Dialogue texting screen, 6 common objections, typing bubbles both
+v1.2.0: Dialogue texting screen, 6 common objections, typing bubbles both
 sides, plain everyday speech reworded from Learn/Test, randomized tone
 changes hostile wording, Scripture ends, Replay/Next/Test me, Korean.
 Readable Warm Paper/High Contrast/Dark themes, body contrast >7:1.

@@ -1,129 +1,35 @@
-// Six everyday dialogues. Reworded from Learn/Test, not copied from them.
-// Tone changes the other person's words; the answer stays calm and plain.
-export const DIALOGUE_TONES = ["curious", "hostile", "academic", "emotional"];
-
+// Fourteen natural dialogues: Opponent/Apologist x3, then Scripture.
+// Doctrine is in the speech itself: clarify, internal critique,
+// borrowed capital, Scripture authority, gospel. No tones.
 export const DIALOGUES = [
-  { id: "evidence", questionId: "evidence", title: "No evidence for God",
-    tones: {
-      curious: ["How can we know God is real if we cannot see Him?", "But is that really evidence?"],
-      hostile: ["Prove God scientifically, or it’s irrational.", "Then there’s no evidence."],
-      academic: ["What evidence would meet a scientific standard?", "That still sounds unfalsifiable."],
-      emotional: ["I want to believe, but I just don’t see proof.", "What if I’m only believing because I want comfort?"]
-    },
-    apologist: "What kind of proof do you mean? Science tests physical things. God made everything, so He isn’t a thing in a lab.",
-    apologist2: "I wouldn’t say there is no evidence. Creation, conscience, and Jesus are evidence. We also both trust logic, even though logic isn’t tested in a lab.",
-    scripture: { ref: "Romans 1:20", phrase: "his invisible attributes… have been clearly perceived" } },
-  { id: "evil", questionId: "evil", title: "Evil and suffering",
-    tones: {
-      curious: ["If God is good, why is there so much suffering?", "Why doesn’t He stop it now?"],
-      hostile: ["A good God would not allow this. So He isn’t real.", "He could stop it. He just doesn’t care."],
-      academic: ["Doesn’t suffering disprove an all-good, all-powerful God?", "That does not explain every case."],
-      emotional: ["If God is good, why did this happen?", "He could stop it."]
-    },
-    apologist: "I’m really sorry. I don’t know every reason. But suffering doesn’t mean God is absent or evil.",
-    apologist2: "He will judge evil and make all things new. Jesus also suffered for us, so God is not distant from pain.",
-    scripture: { ref: "Revelation 21:4", phrase: "He will wipe away every tear from their eyes" } },
-  { id: "morality", questionId: "morality", title: "Morality without God",
-    tones: {
-      curious: ["Can’t people be good without God?", "So why bring God into it?"],
-      hostile: ["I’m moral without your God. I don’t need Christianity.", "Morality is just what society agrees on."],
-      academic: ["Can’t ethics stand on human well-being alone?", "Who decides what well-being means?"],
-      emotional: ["Are you saying I’m a bad person because I don’t believe?", "I try hard to do right."]
-    },
-    apologist: "You can do real good, and I’m glad you do. My question is deeper: why is right truly right, not just preferred?",
-    apologist2: "I believe God made us in His image and wrote His law on our hearts. That also shows why we need mercy, because none of us keeps that law perfectly.",
-    scripture: { ref: "Romans 2:15", phrase: "the work of the law is written on their hearts" } },
-  { id: "bible", questionId: "bible", title: "Can we trust the Bible?",
-    tones: {
-      curious: ["How do you know the Bible is true?", "What about parts that seem to disagree?"],
-      hostile: ["The Bible is full of contradictions. Why trust it?", "People just changed it over time."],
-      academic: ["What is your basis for biblical reliability?", "Aren’t there textual variants?"],
-      emotional: ["I want to trust it, but some parts trouble me.", "What if I have doubts?"]
-    },
-    apologist: "That’s a fair question. Let’s look at one passage at a time instead of assuming the whole book fails.",
-    apologist2: "Many hard parts become clearer in context. And the center is Jesus, who treated Scripture as God’s word and rose from the dead. Doubts are a reason to read carefully, not to walk away.",
-    scripture: { ref: "2 Timothy 3:16", phrase: "All Scripture is breathed out by God" } },
-  { id: "science", questionId: "science", title: "Science and Genesis",
-    tones: {
-      curious: ["Doesn’t science explain life without God?", "What about evolution?"],
-      hostile: ["Science disproved Genesis. Christians ignore facts.", "You just reject science when it disagrees."],
-      academic: ["How do you relate scientific findings to Genesis?", "Aren’t origins claims different from repeatable tests?"],
-      emotional: ["I feel torn between church and science class.", "Do I have to choose?"]
-    },
-    apologist: "I’m thankful for science. It helps us study the world God made. The bigger question is how we interpret the past.",
-    apologist2: "Facts don’t speak for themselves; we all bring starting points. I start with Scripture, so I read nature as God’s creation, not as an accident.",
-    scripture: { ref: "Psalm 19:1", phrase: "The heavens declare the glory of God" } },
-  { id: "hell", questionId: "hell", title: "Is hell fair?",
-    tones: {
-      curious: ["Would a loving God really send people to hell?", "What about good people?"],
-      hostile: ["Hell makes God a monster.", "That’s just fear to control people."],
-      academic: ["Is eternal punishment proportionate?", "How is that just?"],
-      emotional: ["Hell scares me. What about people I love?", "Is there hope for them?"]
-    },
-    apologist: "It’s a serious question, and I don’t say it lightly. God is loving, and He is also just. Sin against a holy God is not small.",
-    apologist2: "The good news is that Jesus bore judgment for sinners. God does not ask us to save ourselves; He calls us to turn and trust Christ.",
-    scripture: { ref: "John 3:16", phrase: "whoever believes in him should not perish but have eternal life" } }
+  { id:"evidence", questionId:"evidence", title:"No evidence for God", messages:["Prove God scientifically, or belief is irrational.", "What kind of proof do you mean? Science tests physical things. God made everything, so He is not a thing in a lab.", "Then you have no evidence.", "Creation, conscience, and Jesus are evidence. We also both trust logic, even though logic is not tested in a lab.", "Logic just works.", "Why should it, if our minds are accidents? God made us in His image, so reason makes sense. He has also spoken in Scripture and in Christ."], scripture:{ref:"Romans 1:20",phrase:"his invisible attributes… have been clearly perceived"} },
+  { id:"evil", questionId:"evil", title:"Evil and suffering", messages:["If God is good and powerful, why is there so much suffering?", "That is a real question, and I do not want to answer it lightly. Suffering is real because this world is fallen, not because God is evil or absent.", "Then why does He not stop it now?", "He will judge evil and make all things new. Right now He is patient, calling people to repent and trust Christ.", "That still feels distant.", "Jesus suffered for sinners, so God is not distant from pain. The cross shows God judging evil and saving people at the same time."], scripture:{ref:"Revelation 21:4",phrase:"He will wipe away every tear from their eyes"} },
+  { id:"morality", questionId:"morality", title:"Morality without God", messages:["I can be moral without God. Why do I need Christianity?", "You can do real good, and I am glad you do. My question is deeper: why is right truly right, not just what we prefer?", "Society decides what helps people.", "But some things are evil even if society approves them. That points to a standard above us.", "So Christians are better people?", "No. God made us in His image and wrote His law on our hearts, but we all break it. That is why we need Christ, not pride."], scripture:{ref:"Romans 2:15",phrase:"the work of the law is written on their hearts"} },
+  { id:"bible", questionId:"bible", title:"Can we trust the Bible?", messages:["The Bible has contradictions. Why trust it?", "Let’s look at one passage at a time. Many hard parts become clearer when we read the context instead of assuming the whole book fails.", "People changed it over time anyway.", "We have many early copies, and the message is remarkably preserved. The center is Jesus, who treated Scripture as God’s word.", "So I just have to accept it?", "No, read it honestly. But do not start by assuming God cannot speak. Scripture claims God has spoken, and Christ rose to confirm it."], scripture:{ref:"2 Timothy 3:16",phrase:"All Scripture is breathed out by God"} },
+  { id:"science", questionId:"science", title:"Science and Genesis", messages:["Science disproved Genesis. Christians ignore facts.", "I am thankful for science. It helps us study the world God made. The bigger question is how we interpret the past.", "Evolution explains life without God.", "Facts do not speak for themselves; we all bring starting points. If we assume only nature exists, we will read everything that way.", "So you reject science?", "No. I reject the idea that nature is all there is. Scripture teaches God created us in His image, so nature is real, ordered, and meaningful."], scripture:{ref:"Psalm 19:1",phrase:"The heavens declare the glory of God"} },
+  { id:"hell", questionId:"hell", title:"Is hell fair?", messages:["A loving God would not send people to hell.", "It is a serious question. God is loving, and He is also holy and just. Sin against Him is not small.", "What about good people?", "None of us is perfectly good in heart, motive, and action. We all need mercy, not just better effort.", "That sounds like fear.", "It is a warning, but also good news: Jesus bore judgment for sinners. God calls us to turn from sin and trust Christ."], scripture:{ref:"John 3:16",phrase:"whoever believes in him should not perish but have eternal life"} },
+  { id:"resurrection", questionId:"resurrection", title:"Did Jesus rise?", messages:["Dead people do not rise. The resurrection is a myth.", "If Jesus is only a man, that follows. Christians claim He is the Son of God, so His rising is not a random miracle story.", "The disciples made it up.", "They gained suffering, not power or money. They preached a risen Christ in the city where He was crucified.", "People believe false things all the time.", "True, so examine the claim. If Christ did not rise, Christianity falls. If He did, He is Lord and death is defeated."], scripture:{ref:"1 Corinthians 15:20",phrase:"Christ has been raised from the dead"} },
+  { id:"hypocrisy", questionId:"hypocrisy", title:"Christian hypocrisy", messages:["Christians are hypocrites. Why would I join that?", "Some are, and that is sin. I am sorry where Christians have hurt people instead of showing Christ.", "Then Christianity does not work.", "Christians still struggle with sin, but Christ is not false because His people fail. His teaching judges our hypocrisy too.", "So it is just an excuse?", "No. Real faith repents, makes things right, and grows in holiness. We do not trust Christians to save us; we trust Christ."], scripture:{ref:"Romans 3:23",phrase:"all have sinned and fall short of the glory of God"} },
+  { id:"trinity", questionId:"trinity", title:"Is God three or one?", messages:["Three persons sounds like three gods.", "Christians believe in one God, not three gods. Father, Son, and Holy Spirit are one in being, distinct in person.", "That is a contradiction.", "It is a mystery, not a contradiction. We do not say one person is three persons, or one being is three beings.", "Why does it matter?", "Because God is eternally love, and the Son could truly become man to save us. Jesus is not a lesser god; He is fully God and fully man."], scripture:{ref:"Deuteronomy 6:4",phrase:"the LORD our God, the LORD is one"} },
+  { id:"sexuality", questionId:"sexuality", title:"Sex and marriage", messages:["Why does Christianity restrict sex? Love is love.", "Love is good, but love also needs truth and covenant. God made marriage as a lifelong union of man and woman.", "That is outdated and harmful.", "Our desires are real, but they are not always right. Sin twists good gifts, including sex, marriage, and identity.", "So God is against joy?", "No. He made the gift and gives it a good place. Christ also forgives and renews sinners, including us, when we turn to Him."], scripture:{ref:"Genesis 2:24",phrase:"a man shall leave his father and his mother and hold fast to his wife"} },
+  { id:"slavery", questionId:"slavery", title:"Slavery and Canaanites", messages:["The Bible allowed slavery and violence. How is that moral?", "Those passages are hard, and we should not pretend otherwise. We need to read them in context, in a fallen world, under God’s judgment and mercy.", "So God approved evil?", "God regulated sinful practices and judged wicked nations, but the whole Bible moves toward Christ, who breaks oppression and bears judgment.", "Why not condemn it all at once?", "God’s law restrained evil, protected the weak in ways surrounding nations did not, and pointed to a Savior. Every person bears God’s image, so no one is property by nature."], scripture:{ref:"Genesis 1:27",phrase:"God created man in his own image"} },
+  { id:"election", questionId:"election", title:"Election and free will", messages:["If God elects people, our choices do not matter.", "Our choices are real, and we are responsible. Election means salvation starts with God’s grace, not our goodness.", "Then God is unfair.", "None of us deserves mercy. God is not unjust to save some by grace while judging sin justly.", "Why preach or pray then?", "Because God uses means: preaching, prayer, repentance, and faith. We call everyone to Christ, trusting God to give new hearts."], scripture:{ref:"Ephesians 1:4",phrase:"he chose us in him before the foundation of the world"} },
+  { id:"islam-trinity", questionId:"islam-trinity", title:"Islam: Is the Trinity shirk?", messages:["Christians worship three gods. That is shirk.", "We worship one God, not three. The Father, Son, and Holy Spirit share one divine being.", "But Jesus prayed to God. So He is not God.", "Jesus is fully God and fully man. As man He prayed; as Son He shares the Father’s glory and receives worship.", "God cannot become man.", "God is not limited by our rules. In Christ, God the Son took true humanity to save sinners, without ceasing to be God."], scripture:{ref:"Matthew 28:19",phrase:"baptizing them in the name of the Father and of the Son and of the Holy Spirit"} },
+  { id:"islam-jesus", questionId:"islam-jesus", title:"Islam: Was Jesus only a prophet?", messages:["Jesus was a prophet, not God, and He was not crucified.", "I respect that you honor Jesus, but the Gospels present Him as more than a prophet: He forgave sins, received worship, and promised eternal life.", "The Bible was changed.", "That claim needs evidence. The early manuscripts and the first Christians already proclaimed Jesus crucified and risen.", "Why would God let His prophet die?", "Christians believe Jesus willingly bore judgment for sinners. The cross is not God failing; it is God saving through Christ’s death and resurrection."], scripture:{ref:"John 1:14",phrase:"the Word became flesh and dwelt among us"} },
 ];
-
 export const DIALOGUES_KO = {
-  evidence: { title: "하나님에 대한 증거가 없다",
-    tones: {
-      curious: ["하나님을 볼 수 없는데 어떻게 알 수 있나요?", "그것이 정말 증거인가요?"],
-      hostile: ["과학적으로 하나님을 증명하세요. 아니면 비이성적입니다.", "그러면 증거가 없는 것입니다."],
-      academic: ["과학적 기준을 만족할 증거는 무엇입니까?", "그래도 반증할 수 없는 주장 같습니다."],
-      emotional: ["믿고 싶지만 증거가 보이지 않습니다.", "위로받고 싶어서 믿는 것뿐이면 어떡하죠?"]
-    },
-    apologist: "어떤 증명을 말합니까? 과학은 물질적인 것을 검사합니다. 하나님은 모든 것을 만드셨으므로 실험실 안의 물건이 아닙니다.",
-    apologist2: "증거가 없다고 말하지 않겠습니다. 창조, 양심, 예수님이 증거입니다. 우리 둘 다 논리를 신뢰하지만, 논리도 실험실에서 검사하지 않습니다.",
-    phrase: "그의 보이지 않는 속성들이 분명히 보여" },
-  evil: { title: "악과 고통",
-    tones: {
-      curious: ["하나님이 선하시다면 왜 고통이 이렇게 많습니까?", "왜 지금 막지 않으십니까?"],
-      hostile: ["선한 하나님은 이것을 허락하지 않을 것입니다. 그러니 하나님은 없습니다.", "막을 수 있는데도 신경 쓰지 않는 것입니다."],
-      academic: ["고통은 전선하고 전능한 하나님을 부정하지 않습니까?", "그것은 모든 경우를 설명하지 못합니다."],
-      emotional: ["하나님이 선하시다면 왜 이런 일이 일어났습니까?", "하나님은 막으실 수 있습니다."]
-    },
-    apologist: "정말 안타깝습니다. 모든 이유를 알지는 못합니다. 그러나 고통이 하나님이 안 계시거나 악하시다는 뜻은 아닙니다.",
-    apologist2: "하나님은 악을 심판하시고 모든 것을 새롭게 하실 것입니다. 예수님도 우리를 위해 고난을 받으셨으므로 하나님은 고통에서 멀리 계시지 않습니다.",
-    phrase: "그들의 눈에서 모든 눈물을 닦아 주시리니" },
-  morality: { title: "하나님 없는 도덕",
-    tones: {
-      curious: ["하나님 없이도 선하게 살 수 있지 않습니까?", "그러면 왜 하나님을 끌어들입니까?"],
-      hostile: ["나는 당신의 하나님 없이도 도덕적입니다. 기독교가 필요 없습니다.", "도덕은 사회가 합의한 것뿐입니다."],
-      academic: ["윤리는 인간의 행복만으로 설 수 있지 않습니까?", "행복이 무엇인지는 누가 정합니까?"],
-      emotional: ["믿지 않으니 제가 나쁜 사람이라는 말입니까?", "저는 바르게 살려고 힘씁니다."]
-    },
-    apologist: "당신은 실제로 선한 일을 할 수 있고, 저도 기쁩니다. 제 질문은 더 깊습니다. 왜 옳은 것이 단순한 선호가 아니라 참으로 옳습니까?",
-    apologist2: "하나님은 우리를 하나님의 형상으로 만드시고 그분의 법을 마음에 쓰셨다고 믿습니다. 우리 중 누구도 그 법을 완전히 지키지 못하므로 자비가 필요함도 보여 줍니다.",
-    phrase: "율법의 행위가 그들의 마음에 쓰여" },
-  bible: { title: "성경을 신뢰할 수 있는가",
-    tones: {
-      curious: ["성경이 참인 것을 어떻게 압니까?", "서로 달라 보이는 부분은 어떻습니까?"],
-      hostile: ["성경은 모순투성이입니다. 왜 신뢰합니까?", "사람들이 시간이 지나며 바꾸었습니다."],
-      academic: ["성경의 신뢰성의 근거는 무엇입니까?", "본문 이문이 있지 않습니까?"],
-      emotional: ["신뢰하고 싶지만 어떤 부분은 마음에 걸립니다.", "의심이 있으면 어떡합니까?"]
-    },
-    apologist: "좋은 질문입니다. 책 전체가 실패했다고 가정하지 말고 한 구절씩 살펴봅시다.",
-    apologist2: "어려운 부분은 문맥 안에서 분명해지는 경우가 많습니다. 중심은 예수님이며, 예수님은 성경을 하나님의 말씀으로 대하시고 죽은 자 가운데서 살아나셨습니다. 의심은 떠나야 할 이유가 아니라 주의 깊게 읽을 이유입니다.",
-    phrase: "모든 성경은 하나님의 감동으로 된 것으로" },
-  science: { title: "과학과 창세기",
-    tones: {
-      curious: ["과학이 하나님 없이 생명을 설명하지 않습니까?", "진화는 어떻습니까?"],
-      hostile: ["과학이 창세기를 반증했습니다. 그리스도인은 사실을 무시합니다.", "동의하지 않을 때만 과학을 거부합니다."],
-      academic: ["과학적 발견과 창세기를 어떻게 연결합니까?", "기원에 대한 주장은 반복 가능한 검사와 다르지 않습니까?"],
-      emotional: ["교회와 과학 수업 사이에서 마음이 갈립니다.", "하나를 골라야 합니까?"]
-    },
-    apologist: "과학에 감사합니다. 과학은 하나님이 만드신 세상을 연구하도록 돕습니다. 더 큰 질문은 과거를 어떻게 해석하느냐입니다.",
-    apologist2: "사실은 스스로 말하지 않습니다. 우리 모두 출발점을 가지고 옵니다. 저는 성경에서 출발하므로 자연을 우연이 아니라 하나님의 창조로 읽습니다.",
-    phrase: "하늘이 하나님의 영광을 선포하고" },
-  hell: { title: "지옥은 공정한가",
-    tones: {
-      curious: ["사랑의 하나님이 정말 사람을 지옥에 보내십니까?", "선한 사람들은 어떻습니까?"],
-      hostile: ["지옥은 하나님을 괴물로 만듭니다.", "그것은 사람을 통제하려는 두려움일 뿐입니다."],
-      academic: ["영원한 형벌은 비례에 맞습니까?", "그것이 어떻게 공정합니까?"],
-      emotional: ["지옥이 무섭습니다. 제가 사랑하는 사람들은 어떻습니까?", "그들에게 소망이 있습니까?"]
-    },
-    apologist: "진지한 질문이며 가볍게 말하지 않겠습니다. 하나님은 사랑이시고 또한 공의로우십니다. 거룩한 하나님께 대한 죄는 작지 않습니다.",
-    apologist2: "좋은 소식은 예수님이 죄인들을 위해 심판을 받으셨다는 것입니다. 하나님은 우리에게 스스로 구원하라고 하지 않으시고, 돌이켜 그리스도를 신뢰하라고 부르십니다.",
-    phrase: "그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라" }
+  "evidence":{title:"하나님에 대한 증거가 없다",messages:["과학적으로 하나님을 증명하세요. 아니면 믿음은 비이성적입니다.", "어떤 증명을 말합니까? 과학은 물질적인 것을 검사합니다. 하나님은 모든 것을 만드셨으므로 실험실 안의 물건이 아닙니다.", "그러면 증거가 없습니다.", "창조, 양심, 예수님이 증거입니다. 우리 둘 다 논리를 신뢰하지만, 논리도 실험실에서 검사하지 않습니다.", "논리는 그냥 작동합니다.", "우리 마음이 우연의 산물이라면 왜 그래야 합니까? 하나님은 우리를 하나님의 형상으로 만드셨으므로 이성은 의미가 있습니다. 하나님은 성경과 그리스도 안에서 말씀하셨습니다."],phrase:"그의 보이지 않는 속성들이 분명히 보여"},
+  "evil":{title:"악과 고통",messages:["하나님이 선하시고 능력이 있으시다면 왜 고통이 이렇게 많습니까?", "실제 질문이며 가볍게 답하고 싶지 않습니다. 고통은 이 세상이 타락했기 때문에 실제이며, 하나님이 악하시거나 안 계시기 때문이 아닙니다.", "그러면 왜 지금 막지 않으십니까?", "하나님은 악을 심판하시고 모든 것을 새롭게 하실 것입니다. 지금은 오래 참으시며 사람들이 회개하고 그리스도를 신뢰하도록 부르십니다.", "그래도 멀게 느껴집니다.", "예수님은 죄인들을 위해 고난을 받으셨으므로 하나님은 고통에서 멀리 계시지 않습니다. 십자가는 하나님이 악을 심판하시면서 동시에 사람을 구원하심을 보여 줍니다."],phrase:"그들의 눈에서 모든 눈물을 닦아 주시리니"},
+  "morality":{title:"하나님 없는 도덕",messages:["하나님 없이도 도덕적일 수 있습니다. 왜 기독교가 필요합니까?", "실제로 선한 일을 할 수 있고 저도 기쁩니다. 제 질문은 더 깊습니다. 왜 옳은 것이 단순한 선호가 아니라 참으로 옳습니까?", "사회가 사람에게 도움이 되는 것을 정합니다.", "그러나 사회가 승인해도 악한 일이 있습니다. 그것은 우리 위에 기준이 있음을 가리킵니다.", "그러면 그리스도인이 더 나은 사람입니까?", "아닙니다. 하나님은 우리를 하나님의 형상으로 만드시고 그분의 법을 마음에 쓰셨지만 우리 모두 그것을 어깁니다. 그래서 교만이 아니라 그리스도가 필요합니다."],phrase:"율법의 행위가 그들의 마음에 쓰여"},
+  "bible":{title:"성경을 신뢰할 수 있는가",messages:["성경에는 모순이 있습니다. 왜 신뢰합니까?", "한 구절씩 살펴봅시다. 어려운 부분은 책 전체가 실패했다고 가정하지 않고 문맥을 읽을 때 분명해지는 경우가 많습니다.", "어차피 사람들이 시간이 지나며 바꾸었습니다.", "초기 사본이 많이 있으며 메시지는 놀랍도록 보존되었습니다. 중심은 예수님이며, 예수님은 성경을 하나님의 말씀으로 대하셨습니다.", "그냥 받아들여야 합니까?", "아닙니다. 정직하게 읽으십시오. 그러나 하나님이 말씀하실 수 없다고 가정하고 시작하지 마십시오. 성경은 하나님이 말씀하셨다고 하며, 그리스도는 살아나셔서 이를 확증하셨습니다."],phrase:"모든 성경은 하나님의 감동으로 된 것으로"},
+  "science":{title:"과학과 창세기",messages:["과학이 창세기를 반증했습니다. 그리스도인은 사실을 무시합니다.", "과학에 감사합니다. 과학은 하나님이 만드신 세상을 연구하도록 돕습니다. 더 큰 질문은 과거를 어떻게 해석하느냐입니다.", "진화가 하나님 없이 생명을 설명합니다.", "사실은 스스로 말하지 않습니다. 우리 모두 출발점을 가지고 옵니다. 자연만 존재한다고 가정하면 모든 것을 그렇게 읽게 됩니다.", "그러면 과학을 거부합니까?", "아닙니다. 자연이 전부라는 생각을 거부합니다. 성경은 하나님이 우리를 하나님의 형상으로 창조하셨다고 가르치므로 자연은 실제이고 질서가 있으며 의미가 있습니다."],phrase:"하늘이 하나님의 영광을 선포하고"},
+  "hell":{title:"지옥은 공정한가",messages:["사랑의 하나님은 사람을 지옥에 보내지 않을 것입니다.", "진지한 질문입니다. 하나님은 사랑이시고 또한 거룩하고 공의로우십니다. 하나님께 대한 죄는 작지 않습니다.", "선한 사람들은 어떻습니까?", "우리 중 누구도 마음과 동기와 행동에서 완전히 선하지 않습니다. 우리 모두 더 나은 노력이 아니라 자비가 필요합니다.", "두려움을 주는 말 같습니다.", "경고이지만 좋은 소식이기도 합니다. 예수님이 죄인들을 위해 심판을 받으셨습니다. 하나님은 죄에서 돌이켜 그리스도를 신뢰하라고 부르십니다."],phrase:"그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라"},
+  "resurrection":{title:"예수님이 살아나셨는가",messages:["죽은 사람은 살아나지 않습니다. 부활은 신화입니다.", "예수님이 단지 사람이라면 그렇습니다. 그리스도인은 예수님이 하나님의 아들이라고 하며, 그래서 부활은 무작위 기적 이야기가 아닙니다.", "제자들이 지어냈습니다.", "그들은 권력이나 돈이 아니라 고난을 얻었습니다. 예수님이 십자가에 못 박히신 도시에서 부활하신 그리스도를 전했습니다.", "사람들은 거짓을 믿기도 합니다.", "맞습니다. 그래서 주장을 살펴보십시오. 그리스도가 살아나지 않으셨다면 기독교는 무너집니다. 살아나셨다면 그분은 주님이시며 죽음은 패배했습니다."],phrase:"그리스도께서 죽은 자 가운데서 다시 살아나사"},
+  "hypocrisy":{title:"그리스도인의 위선",messages:["그리스도인은 위선자입니다. 왜 거기에 들어가겠습니까?", "일부는 그렇고 그것은 죄입니다. 그리스도인이 그리스도를 보여 주지 않고 사람에게 상처를 준 일을 안타깝게 생각합니다.", "그러면 기독교는 작동하지 않습니다.", "그리스도인도 여전히 죄와 싸우지만, 그분의 백성이 실패한다고 그리스도가 거짓이 되지는 않습니다. 그분의 가르침은 우리의 위선도 심판합니다.", "핑계일 뿐입니까?", "아닙니다. 참된 믿음은 회개하고 바로잡으며 거룩함에서 자랍니다. 우리는 그리스도인이 우리를 구원한다고 신뢰하지 않고 그리스도를 신뢰합니다."],phrase:"모든 사람이 죄를 범하였으매 하나님의 영광에 이르지 못하더니"},
+  "trinity":{title:"하나님은 셋인가 하나인가",messages:["세 위격은 세 신처럼 들립니다.", "그리스도인은 세 신이 아니라 한 하나님을 믿습니다. 아버지와 아들과 성령은 한 존재이시며 위격으로는 구별되십니다.", "모순입니다.", "모순이 아니라 신비입니다. 한 위격이 세 위격이라거나 한 존재가 세 존재라고 말하지 않습니다.", "왜 중요합니까?", "하나님은 영원히 사랑이시고, 아들은 우리를 구원하기 위해 참으로 사람이 되실 수 있기 때문입니다. 예수님은 더 낮은 신이 아니라 완전한 하나님이시며 완전한 사람이십니다."],phrase:"우리 하나님 여호와는 오직 유일한 여호와이시니"},
+  "sexuality":{title:"성과 결혼",messages:["왜 기독교는 성을 제한합니까? 사랑은 사랑입니다.", "사랑은 선하지만 진리와 언약도 필요합니다. 하나님은 결혼을 남자와 여자의 평생 연합으로 만드셨습니다.", "시대에 뒤떨어지고 해롭습니다.", "우리의 욕망은 실제이지만 항상 옳지는 않습니다. 죄는 성과 결혼과 정체성을 포함해 선한 선물을 왜곡합니다.", "그러면 하나님은 기쁨을 반대하십니까?", "아닙니다. 하나님은 선물을 만드시고 좋은 자리를 주십니다. 그리스도는 또한 우리를 포함해 죄인을 용서하시고 새롭게 하십니다."],phrase:"남자가 부모를 떠나 그의 아내와 합하여"},
+  "slavery":{title:"노예제와 가나안 사람들",messages:["성경은 노예제와 폭력을 허락했습니다. 어떻게 도덕적입니까?", "어려운 구절이며 그렇지 않은 척해서는 안 됩니다. 타락한 세상에서 하나님의 심판과 자비 아래 문맥으로 읽어야 합니다.", "그러면 하나님이 악을 승인하셨습니까?", "하나님은 죄악된 관행을 규제하시고 악한 나라를 심판하셨지만, 성경 전체는 억압을 깨뜨리고 심판을 받으시는 그리스도를 향합니다.", "왜 한 번에 모두 정죄하지 않으셨습니까?", "하나님의 법은 악을 억제하고 주변 나라와 달리 약한 자를 보호하며 구원자를 가리켰습니다. 모든 사람은 하나님의 형상을 지니므로 누구도 본성상 재산이 아닙니다."],phrase:"하나님이 자기 형상 곧 하나님의 형상대로 사람을 창조하시고"},
+  "election":{title:"선택과 자유의지",messages:["하나님이 사람을 택하시면 우리의 선택은 중요하지 않습니다.", "우리의 선택은 실제이며 우리는 책임이 있습니다. 선택은 구원이 우리의 선함이 아니라 하나님의 은혜에서 시작한다는 뜻입니다.", "그러면 하나님은 불공정하십니다.", "우리 중 누구도 자비를 받을 자격이 없습니다. 하나님은 은혜로 일부를 구원하시고 죄를 공의롭게 심판하셔도 불의하지 않으십니다.", "그러면 왜 전하고 기도합니까?", "하나님은 전도와 기도와 회개와 믿음이라는 수단을 사용하시기 때문입니다. 우리는 모든 사람을 그리스도께 부르며 하나님이 새 마음을 주시기를 신뢰합니다."],phrase:"곧 창세 전에 그리스도 안에서 우리를 택하사"},
+  "islam-trinity":{title:"이슬람: 삼위일체는 쉬르크인가",messages:["그리스도인은 세 신을 예배합니다. 그것은 쉬르크입니다.", "우리는 세 신이 아니라 한 하나님을 예배합니다. 아버지와 아들과 성령은 한 신적 존재를 공유하십니다.", "그러나 예수님은 하나님께 기도하셨습니다. 그러니 하나님이 아닙니다.", "예수님은 완전한 하나님이시며 완전한 사람이십니다. 사람으로서 기도하셨고, 아들로서 아버지의 영광을 공유하시며 예배를 받으십니다.", "하나님은 사람이 될 수 없습니다.", "하나님은 우리의 규칙에 제한되지 않습니다. 그리스도 안에서 하나님 아들은 하나님이시기를 그치지 않고 죄인을 구원하기 위해 참된 인성을 취하셨습니다."],phrase:"아버지와 아들과 성령의 이름으로 세례를 베풀고"},
+  "islam-jesus":{title:"이슬람: 예수님은 단지 선지자인가",messages:["예수님은 선지자였지 하나님이 아니며 십자가에 못 박히지 않았습니다.", "예수님을 존중하시는 것은 알지만, 복음서는 예수님을 선지자 이상으로 제시합니다. 죄를 용서하시고 예배를 받으시며 영생을 약속하셨습니다.", "성경이 바뀌었습니다.", "그 주장에는 증거가 필요합니다. 초기 사본과 첫 그리스도인들은 이미 예수님이 십자가에 못 박히시고 살아나셨다고 선포했습니다.", "왜 하나님은 선지자가 죽게 하십니까?", "그리스도인은 예수님이 죄인들을 위해 기꺼이 심판을 받으셨다고 믿습니다. 십자가는 하나님의 실패가 아니라 그리스도의 죽음과 부활을 통한 하나님의 구원입니다."],phrase:"말씀이 육신이 되어 우리 가운데 거하시매"},
 };

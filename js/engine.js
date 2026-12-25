@@ -1,6 +1,6 @@
 import { CONTENT } from "./content.js";
 import { KO } from "./content-ko.js";
-import { DIALOGUES, DIALOGUES_KO, DIALOGUE_TONES } from "./dialogues.js";
+import { DIALOGUES, DIALOGUES_KO } from "./dialogues.js";
 
 export function answers(content = CONTENT) { return content.questions; }
 export function answerById(id, content = CONTENT) {
@@ -209,30 +209,24 @@ export function shouldShowPurpose(lastShown, date = new Date(), frequency = "dai
   if (frequency === "every") return true;
   return lastShown !== localDateKey(date);
 }
-export { DIALOGUES, DIALOGUE_TONES };
+export { DIALOGUES };
 export function dialogueAt(index, lang = "en") {
   const d = DIALOGUES[((index % DIALOGUES.length) + DIALOGUES.length) % DIALOGUES.length];
   if (lang !== "ko") return d;
   const k = DIALOGUES_KO[d.id] || {};
-  return { ...d, title: k.title || d.title, tones: k.tones || d.tones,
-    apologist: k.apologist || d.apologist,
-    apologist2: k.apologist2 || d.apologist2,
-    scripture: { ref: d.scripture.ref, phrase: k.phrase || d.scripture.phrase } };
+  const valid = Array.isArray(k.messages) && k.messages.length === 6 &&
+    k.messages.every(isText);
+  return { ...d, title: isText(k.title) ? k.title : d.title,
+    messages: valid ? k.messages : d.messages,
+    scripture: { ref: d.scripture.ref,
+      phrase: isText(k.phrase) ? k.phrase : d.scripture.phrase } };
 }
-export function dialogueMessages(index, tone, lang = "en") {
+export function dialogueMessages(index, lang = "en") {
   const d = dialogueAt(index, lang);
-  const lines = d.tones[tone] || d.tones.curious;
   return { dialogue: d, messages: [
-    { who: "hostile", text: lines[0] },
-    { who: "apologist", text: d.apologist },
-    { who: "hostile", text: lines[1] },
-    { who: "apologist", text: d.apologist2 },
+    ...d.messages.map((text, i) => ({ who: i % 2 ? "apologist" : "opponent", text })),
     { who: "scripture", text: `${d.scripture.ref} — “${d.scripture.phrase}”` }
   ] };
-}
-export function randomDialogueTone(rng = Math.random, avoid = null) {
-  const pool = DIALOGUE_TONES.filter(tone => tone !== avoid);
-  return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(rng() * pool.length)))];
 }
 function dayNumber(dateKey) {
   const [y, m, d] = String(dateKey).split("-").map(Number);
@@ -331,7 +325,8 @@ export function sanitizeReadPrefs(value) {
     size: ["normal", "large", "extra-large"].includes(v.size) ? v.size : "normal",
     theme: ["warm", "high-contrast", "dark"].includes(v.theme) ? v.theme : "warm",
     spacing: ["compact", "normal", "relaxed"].includes(v.spacing) ? v.spacing : "normal",
-    popup: ["daily", "every", "off"].includes(v.popup) ? v.popup : "daily"
+    popup: ["daily", "every", "off"].includes(v.popup) ? v.popup : "daily",
+    animation: ["on", "off"].includes(v.animation) ? v.animation : "on"
   };
 }
 export function sanitizeState(raw, validIds) {

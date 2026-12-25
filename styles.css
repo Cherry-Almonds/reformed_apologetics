@@ -140,7 +140,7 @@ html[data-read-theme="dark"] .sayBubble,html[data-read-theme="dark"] .sayBubble:
 .purposeLive{border:2px solid #047857;background:#ecfdf5;color:#1c1917;border-radius:14px;padding:12px 14px;line-height:1.6;font-weight:700}
 html[data-read-theme="dark"] .purposeLive{background:#1c1917;color:#f5f0e8;border-color:#6ee7b7}
 html[data-read-theme="high-contrast"] .purposeLive{background:#fff;color:#000;border-color:#000}
-.chatScreen{border:2px solid #44403c;border-radius:20px;padding:14px;background:#f5f0e8;min-height:430px;cursor:pointer}
+.chatScreen{border:2px solid #44403c;border-radius:20px;padding:14px;background:#f5f0e8;min-height:430px}
 .chatHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .chatHead span{color:#44403c;font-weight:700}
 .chatRow{display:flex;margin:10px 0}
@@ -148,7 +148,7 @@ html[data-read-theme="high-contrast"] .purposeLive{background:#fff;color:#000;bo
 .chatRow.apologist{justify-content:flex-end}
 .chatRow.scripture{justify-content:center}
 .chatBubble{max-width:82%;border-radius:20px;padding:10px 14px;border:2px solid #78716c;background:#fffef9;color:#1c1917;box-shadow:0 2px 8px rgba(28,25,23,.10)}
-.chatRow.hostile .chatBubble{border-bottom-left-radius:6px;background:#fff7ed}
+.chatRow.opponent .chatBubble{border-bottom-left-radius:6px;background:#fff7ed}
 .chatRow.apologist .chatBubble{border-bottom-right-radius:6px;background:#ecfdf5;border-color:#047857}
 .chatRow.scripture .chatBubble{max-width:94%;background:#f5f3ff;border-color:#6d28d9;text-align:center}
 .chatBubble p{margin:3px 0;font-size:1.05rem;line-height:1.55}

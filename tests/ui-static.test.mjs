@@ -1,13 +1,13 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("PWA and relative paths, v1.1.1 cache v14, daily first, settings gear", () => {
+test("PWA and relative paths, v1.2.0 cache v15, daily first, settings gear", () => {
   const h = read("index.html");
   assert.match(h, /apple-mobile-web-app-capable/);
   assert.match(h, /manifest\.webmanifest/);
   assert.doesNotMatch(h, /href="\//);
-  assert.match(h, /v1\.1\.1/);
-  assert.match(read("service-worker.js"), /apologetics-trainer-v14/);
+  assert.match(h, /v1\.2\.0/);
+  assert.match(read("service-worker.js"), /apologetics-trainer-v15/);
   assert.match(read("service-worker.js"), /content-ko\.js/);
   for (const mode of ["learn", "test", "daily", "dialogue", "cheatsheet", "guideline"]) {
     assert.ok(h.includes(`data-mode="${mode}"`), mode);
@@ -219,7 +219,7 @@ test("v1 storage schema migration, daily queue, SW cache safety", () => {
     "shouldShowPurpose(state.purposeLastShown, new Date(), state.readPrefs.popup)"])
     assert.ok(m.includes(x), x);
   assert.doesNotMatch(m, /dailyAnswer|purposeOpen = true/);
-  assert.match(sw, /apologetics-trainer-v14/);
+  assert.match(sw, /apologetics-trainer-v15/);
   assert.match(sw, /r\.ok/);
   assert.match(sw, /e\.request\.mode==="navigate"/);
   assert.match(sw, /Response\.error\(\)/);
@@ -228,7 +228,7 @@ test("v1 storage schema migration, daily queue, SW cache safety", () => {
 test("v1.1 dialogue typing, readable themes, popup toggle", () => {
   const m = read("js/main.js"), css = read("styles.css"), sw = read("service-worker.js");
   for (const x of ["renderDialogue", "typingBubble", "typingDots", "dialogueReplay",
-    "dialogueNext", "dialogueTest", "prefers-reduced-motion", "randomDialogueTone",
+    "dialogueNext", "dialogueTest", "prefers-reduced-motion", "Opponent", "상대방",
     "weightedNextAnswer", 'readOption("popup"', "purposeHeadline", "purposeLive"])
     assert.ok((m + css).includes(x), x);
   assert.match(css, /#fdfcf8/); assert.match(css, /#1c1917/); assert.match(css, /#f5f0e8/);
@@ -243,7 +243,7 @@ test("v1.1 dialogue typing, readable themes, popup toggle", () => {
   assert.ok(ratio("#ffffff", "#000000") > 7);
 });
 
-test("v1.1.1 dialogue right of cheatsheet, gentle slow no replay flash", () => {
+test("v1.2.0 dialogue right of cheatsheet, gentle slow no replay flash", () => {
   const h = read("index.html"), m = read("js/main.js"), css = read("styles.css");
   assert.ok(h.indexOf('data-mode="cheatsheet"') < h.indexOf('data-mode="dialogue"'));
   assert.ok(h.indexOf('data-mode="dialogue"') < h.indexOf('data-mode="guideline"'));
@@ -254,4 +254,14 @@ test("v1.1.1 dialogue right of cheatsheet, gentle slow no replay flash", () => {
   assert.match(m, /dialogueLastAnimated/);
   assert.match(m, /pauseDialogue/);
   assert.doesNotMatch(m, /scrollIntoView/);
+});
+
+test("v1.2 dialogue overhaul no tones no tap skip animation toggle", () => {
+  const m = read("js/main.js"), css = read("styles.css");
+  assert.doesNotMatch(m, /dialogueTone|randomDialogueTone|tapSkip|Tap the chat/);
+  assert.doesNotMatch(m, /chatScreen"\)\.onclick/);
+  assert.ok(m.includes('readOption("animation"'));
+  assert.ok(m.includes('readPrefs.animation === "off"'));
+  assert.match(css, /\.chatRow\.opponent/);
+  assert.doesNotMatch(css, /chatScreen\{[^}]*cursor:pointer/);
 });

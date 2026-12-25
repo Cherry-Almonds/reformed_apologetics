@@ -22,13 +22,13 @@ EN / 한국어 toggle with full Korean content; verse references stay in English
   specialized irregularly; topic/bookmarked stay direct. Say the answer
   out loud, then reveal Say it like this, Context, Answer follow-up, and
   Scripture.
-- Dialogue: texting screen for 6 common objections (evidence, evil,
-  morality, Bible trust, science, hell). Typing bubbles appear for both
-  sides, then are replaced by plain everyday speech, hostile follow-up,
-  apologist reply, Scripture at the end. Tone is randomized (curious,
-  hostile, academic, emotional) and changes the other person's words.
-  Replay, Next dialogue, Test me. Reworded, not verbatim Learn/Test.
-  Tap chat to show all; reduced motion shows all.
+- Dialogue: texting screen, 14 objections including Islam Trinity/shirk
+  and Jesus only prophet. Opponent/Apologist x3 natural messages, then
+  1 Scripture bubble = 7 shown. No tones or tone labels. Doctrine in
+  plain speech: clarify, internal critique, borrowed capital, Scripture
+  authority, gospel. Replay, Next dialogue, Test me. No tap-to-skip;
+  Settings Dialogue animation On/Off, reduced motion respected.
+  Full Korean every title/message/scripture phrase.
 - Cheatsheet: Ask/Search merged. Type a question or keywords; best answer
   first. Each result shows a substantial Say it like this bubble first;
   expand for Context, Answer follow-up, and Scripture. Topic tabs plus
@@ -126,7 +126,7 @@ modal focus trap/restore and scroll lock, search highlight HTML escaping,
 expanded Cheatsheet results preserved across star/hide, dead CSS/UI code
 removed, and service worker caches only successful same-origin responses.
 
-v1.1.1: dialogue and readable themes. Popup polished into headline, main
+v1.2.0: dialogue and readable themes. Popup polished into headline, main
 text, and Live it box with exact words kept; Settings popup Once a day /
 Every launch / Off. Warm Paper, High Contrast, and Dark themes use
 research-based readable colors with body contrast above 7:1. New Dialogue
@@ -135,7 +135,11 @@ sides replaced by plain everyday speech, randomized tone changing content,
 Scripture ending, Replay/Next/Test me, full Korean. Test All weighted to
 common objections, specialized irregular.
 
-v1.1.1: Dialogue tab right of Cheatsheet; gentle slow typing/message
+v1.2.0: Dialogue tab right of Cheatsheet; gentle slow typing/message
 animation, only newest bubble animates so earlier bubbles do not flash;
 leaving/returning keeps place; Test All switching weighted; Dialogue
 Test me unhides its question if needed.
+
+v1.2.0: Dialogue overhaul. 14 natural dialogues, Opponent not Hostile,
+no tones/labels, 6 messages plus Scripture, Islam Trinity and Jesus,
+animation toggle in Settings, no tap-to-skip, full Korean.

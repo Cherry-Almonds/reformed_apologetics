@@ -2,13 +2,13 @@ import { CONTENT } from "./content.js";
 import { answers, localize, guidelineFor, themeLabel, topicCounts,
   enabledAnswers, searchAnswers, askAnswers, closestTopics,
   nextAnswer, weightedNextAnswer, testPoolFor, advanceDailyState, sanitizeState,
-  DIALOGUES, dialogueMessages, randomDialogueTone,
+  DIALOGUES, dialogueMessages,
   localDateKey, shouldShowPurpose, escapeHtml as esc,
   highlightText as mark } from "./engine.js";
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v1.1.1",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v1.2.0",
     learn:"Learn", test:"Test", daily:"Daily", dialogue:"Dialogue", cheatsheet:"Cheatsheet", guideline:"Guideline",
     question:"Question", context:"Context",
     sayIt:"Say it like this", verses:"Scripture",
@@ -39,9 +39,9 @@ const UI = {
     warm:"Warm", highContrast:"High contrast", dark:"Dark",
     compact:"Compact", relaxed:"Relaxed",
     popup:"Guideline popup", popupDaily:"Once a day", popupEvery:"Every launch", popupOff:"Off",
-    hostile:"Hostile", apologist:"Apologist", replay:"Replay", nextDialogue:"Next dialogue",
-    tapSkip:"Tap the chat to show all.", tones:{curious:"Curious",hostile:"Hostile",academic:"Academic",emotional:"Emotional"} },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v1.1.1",
+    opponent:"Opponent", apologist:"Apologist", replay:"Replay", nextDialogue:"Next dialogue",
+    animation:"Dialogue animation", animationOn:"On", animationOff:"Off" },
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v1.2.0",
     learn:"배우기", test:"시험", daily:"오늘의 질문", dialogue:"대화", cheatsheet:"요약표", guideline:"지침",
     question:"질문", context:"맥락",
     sayIt:"이렇게 말하십시오", verses:"성경",
@@ -72,8 +72,8 @@ const UI = {
     warm:"따뜻하게", highContrast:"고대비", dark:"어둡게",
     compact:"촘촘하게", relaxed:"넓게",
     popup:"지침 팝업", popupDaily:"하루에 한 번", popupEvery:"열 때마다", popupOff:"끄기",
-    hostile:"반대자", apologist:"변증자", replay:"다시 보기", nextDialogue:"다음 대화",
-    tapSkip:"대화를 눌러 모두 보기.", tones:{curious:"궁금함",hostile:"적대적",academic:"학문적",emotional:"감정적"} }
+    opponent:"상대방", apologist:"변증자", replay:"다시 보기", nextDialogue:"다음 대화",
+    animation:"대화 애니메이션", animationOn:"켜기", animationOff:"끄기" }
 };
 
 const STATE_KEY = "apologetics-state-v2";
@@ -113,7 +113,6 @@ let testType = "all";           // all | theme | bookmarked
 let testTheme = CONTENT.themes[0];
 let guideStep = 0;
 let dialogueIndex = 0;
-let dialogueTone = randomDialogueTone();
 let dialogueStep = 0;       // messages shown
 let dialogueTyping = false;
 let dialogueTimer = null;
@@ -240,6 +239,8 @@ function renderSettings() {
       ${readOption("spacing", "compact", t().compact)}${readOption("spacing", "normal", t().normal)}${readOption("spacing", "relaxed", t().relaxed)}</div></div>
     <div class="readGroup"><span>${t().popup}</span><div class="chips">
       ${readOption("popup", "daily", t().popupDaily)}${readOption("popup", "every", t().popupEvery)}${readOption("popup", "off", t().popupOff)}</div></div>
+    <div class="readGroup"><span>${t().animation}</span><div class="chips">
+      ${readOption("animation", "on", t().animationOn)}${readOption("animation", "off", t().animationOff)}</div></div>
     <h3 class="manageTheme">${t().manage}</h3><p class="hint">${t().manageHint}</p>
     ${groups}
     <div class="actions"><button id="resetHidden">${t().resetHidden}</button>
@@ -254,7 +255,7 @@ function renderSettings() {
     lang = lang === "en" ? "ko" : "en";
     persist(); render();
   };
-  for (const group of ["size", "theme", "spacing", "popup"]) {
+  for (const group of ["size", "theme", "spacing", "popup", "animation"]) {
     panel.querySelectorAll(`[data-read-${group}]`).forEach(b => b.onclick = () => {
       readPrefs[group] = b.dataset["read" + group[0].toUpperCase() + group.slice(1)];
       persist(); render();
@@ -539,33 +540,34 @@ function pauseDialogue() {
 function startDialogue() {
   stopDialogue();
   const run = dialogueRun;
-  const key = `${dialogueIndex}:${dialogueTone}`;
+  const key = `${dialogueIndex}:${readPrefs.animation}`;
   dialogueStartedFor = key;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) { dialogueStep = 5; dialogueTyping = false; dialogueLastAnimated = 5; return; }
+  const reduced = readPrefs.animation === "off" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) { dialogueStep = 7; dialogueTyping = false; dialogueLastAnimated = 7; return; }
   const tick = () => {
     if (run !== dialogueRun || mode !== "dialogue") return;
     if (purposeOpen || settingsOpen) { dialogueTimer = setTimeout(tick, 400); return; }
     if (dialogueTyping) {
       dialogueTyping = false; dialogueStep += 1; render();
-      if (dialogueStep < 5) dialogueTimer = setTimeout(tick, 1500);
-    } else if (dialogueStep < 5) {
+      if (dialogueStep < 7) dialogueTimer = setTimeout(tick, 1500);
+    } else if (dialogueStep < 7) {
       dialogueTyping = true; render();
-      dialogueTimer = setTimeout(tick, dialogueStep === 4 ? 1300 : 1750);
+      dialogueTimer = setTimeout(tick, dialogueStep === 6 ? 1300 : 1750);
     }
   };
   dialogueTimer = setTimeout(tick, 700);
 }
 function renderDialogue() {
-  const key = `${dialogueIndex}:${dialogueTone}`;
+  const key = `${dialogueIndex}:${readPrefs.animation}`;
   if (dialogueStartedFor !== key) startDialogue();
-  const { dialogue, messages } = dialogueMessages(dialogueIndex, dialogueTone, lang);
+  const { dialogue, messages } = dialogueMessages(dialogueIndex, lang);
   const shown = messages.slice(0, dialogueStep);
   const typingWho = dialogueTyping && dialogueStep < messages.length
     ? messages[dialogueStep].who : null;
   const bubble = (m, i) => {
     const label = m.who === "scripture" ? t().verses
-      : m.who === "apologist" ? t().apologist : t().hostile;
+      : m.who === "apologist" ? t().apologist : t().opponent;
     const isNew = i === dialogueStep - 1 && dialogueLastAnimated < dialogueStep;
     return `<div class="chatRow ${m.who}${isNew ? " isNew" : ""}"><div class="chatBubble">
       <span class="chatName">${esc(label)}</span><p>${esc(m.text)}</p></div></div>`;
@@ -576,8 +578,7 @@ function renderDialogue() {
     <span class="typingDots"><i></i><i></i><i></i></span></div></div>` : "";
   app.innerHTML = `<section class="chatScreen" id="chatScreen" aria-live="polite">
     <div class="chatHead"><strong>${esc(dialogue.title)}</strong>
-    <span>${esc(t().tones[dialogueTone])} • ${dialogueIndex + 1} ${t().of} ${DIALOGUES.length}</span></div>
-    <p class="hint">${t().tapSkip}</p>
+    <span>${dialogueIndex + 1} ${t().of} ${DIALOGUES.length}</span></div>
     ${shown.map(bubble).join("")}${typing}
     </section>
     <div class="actions">
@@ -587,20 +588,12 @@ function renderDialogue() {
     </div>`;
   dialogueLastAnimated = Math.max(dialogueLastAnimated, dialogueStep);
   if (typingWho) dialogueTypingAnimatedFor = dialogueStep;
-  document.querySelector("#chatScreen").onclick = () => {
-    if (dialogueStep < 5 || dialogueTyping) {
-      stopDialogue(); dialogueStep = 5; dialogueLastAnimated = 5;
-      dialogueStartedFor = key; render();
-    }
-  };
   document.querySelector("#dialogueReplay").onclick = () => {
-    dialogueTone = randomDialogueTone(Math.random, dialogueTone);
     dialogueStep = 0; dialogueLastAnimated = 0; dialogueTypingAnimatedFor = -1;
     dialogueStartedFor = null; render(); window.scrollTo(0, 0);
   };
   document.querySelector("#dialogueNext").onclick = () => {
     dialogueIndex = (dialogueIndex + 1) % DIALOGUES.length;
-    dialogueTone = randomDialogueTone();
     dialogueStep = 0; dialogueLastAnimated = 0; dialogueTypingAnimatedFor = -1;
     dialogueStartedFor = null; render(); window.scrollTo(0, 0);
   };
