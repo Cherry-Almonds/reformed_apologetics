@@ -3,7 +3,9 @@ import { CONTENT } from "../js/content.js";
 import { KO } from "../js/content-ko.js";
 import { answers, answerById, localize, guidelineFor, searchAnswers,
   askAnswers, askSuggestions, nextAnswer, testPoolFor,
-  dailyAnswer, dailyOrder, enabledAnswers, topicCounts, closestTopics } from "../js/engine.js";
+  advanceDailyState, enabledAnswers, topicCounts, closestTopics,
+  localDateKey, shouldShowPurpose, sanitizeState, sanitizeReadPrefs,
+  escapeHtml, highlightText } from "../js/engine.js";
 
 const sentences = s => s.split(/(?<=[.!?])\s+/).filter(Boolean);
 test("36 simple answers, Say it like this always 2-3 sentences", () => {
@@ -56,15 +58,26 @@ test("search by keywords, arguments, verses, synonyms, Korean", () => {
   assert.ok(searchAnswers(answers(), "unborn").some(q => q.id === "abortion"));
   assert.equal(searchAnswers(answers(), "zzzznope").length, 0);
 });
-test("guideline is a shorter 5-step workflow, both languages", () => {
+test("guideline 5 steps in shared Say Context follow-up Scripture style", () => {
   assert.deepEqual(CONTENT.guideline.steps.map(s => s.title),
-    ["Listen and clarify", "No neutral ground and internal critique", "Borrowed capital",
-     "Scripture authority and evidence", "Gospel with gentleness"]);
+    ["Listen and clarify", "No neutral ground", "Show borrowed capital",
+     "Answer from Scripture", "Point to Christ gently"]);
   assert.equal(KO.guideline.steps.length, 5);
   for (const g of [CONTENT.guideline, KO.guideline]) {
-    assert.ok(g.intro.length > 100);
-    for (const s of g.steps) assert.ok(s.do && s.say && s.avoid && s.verse, s.title);
+    assert.equal(g.intro, undefined, "no duplicate intro/live-it text");
+    for (const step of g.steps) {
+      assert.ok(step.sayIt.length > 55, step.title + " say substantial");
+      assert.equal(step.context.length, 3, step.title + " context exactly 3");
+      assert.ok(step.followupCritique && step.followupAnswer.length > 65,
+        step.title + " answer follow-up substantial");
+      assert.equal(step.verses.length, 2, step.title + " scripture excerpts");
+      for (const v of step.verses) assert.ok(v.ref && v.phrase.length >= 12, step.title);
+      assert.equal(step.do, undefined); assert.equal(step.say, undefined);
+      assert.equal(step.avoid, undefined); assert.equal(step.verse, undefined);
+    }
   }
+  assert.deepEqual(KO.guideline.steps.map(s => s.verses.map(v => v.ref)),
+    CONTENT.guideline.steps.map(s => s.verses.map(v => v.ref)), "refs stay English");
   assert.equal(guidelineFor("ko"), KO.guideline);
   assert.equal(guidelineFor("en"), CONTENT.guideline);
 });
@@ -117,26 +130,99 @@ test("removed complexity stays out of content", () => {
   assert.equal(CONTENT.opponentPacks, undefined);
 });
 
-test("daily randomized no repeats per cycle, respects off, empty guard", () => {
-  let start = new Date(2026, 0, 1);
-  while (Math.floor(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()) / 86400000) % 36 !== 0)
-    start.setDate(start.getDate() + 1);
+test("daily queue no repeats, hidden/added do not reshuffle, empty guard", () => {
+  const start = new Date(2026, 0, 1);
+  let state = null;
   const seen = [];
   for (let i = 0; i < 36; i++) {
     const d = new Date(start); d.setDate(d.getDate() + i);
-    seen.push(dailyAnswer(answers(), d, {}).id);
+    const r = advanceDailyState(state, answers(), d, {});
+    state = r.state; seen.push(r.id);
+    // Same day again: same question, state stable.
+    assert.equal(advanceDailyState(state, answers(), d, {}).id, r.id);
   }
   assert.equal(new Set(seen).size, 36, "no repeats in cycle");
   const nextCycle = [];
   for (let i = 36; i < 72; i++) {
     const d = new Date(start); d.setDate(d.getDate() + i);
-    nextCycle.push(dailyAnswer(answers(), d, {}).id);
+    const r = advanceDailyState(state, answers(), d, {});
+    state = r.state; nextCycle.push(r.id);
   }
   assert.equal(new Set(nextCycle).size, 36);
   assert.notDeepEqual(nextCycle, seen, "reshuffled next cycle");
+  assert.notEqual(nextCycle[0], seen[35], "no repeat across cycle boundary");
+
+  // Hiding an unrelated queued question must not reshuffle today/tomorrow.
+  let s2 = advanceDailyState(null, answers(), start, {}).state;
+  const today = s2.currentId, tomorrow = s2.queue[0];
+  const unrelated = s2.queue[5];
+  const afterHide = advanceDailyState(s2, answers(), start, { [unrelated]: true });
+  assert.equal(afterHide.id, today, "today unchanged by unrelated hide");
+  const nextDay = new Date(start); nextDay.setDate(nextDay.getDate() + 1);
+  assert.equal(advanceDailyState(afterHide.state, answers(), nextDay,
+    { [unrelated]: true }).id, tomorrow, "tomorrow unchanged by unrelated hide");
+
+  // Hiding today's question takes the next queued question, same day.
+  const replaced = advanceDailyState(s2, answers(), start, { [today]: true });
+  assert.equal(replaced.id, tomorrow);
+
+  // A newly added question joins the remaining queue without repeats.
+  const extra = { ...answers()[0], id: "new-question" };
+  const withExtra = advanceDailyState(s2, [...answers(), extra], start, {});
+  assert.equal(withExtra.id, today);
+  assert.ok(withExtra.state.queue.includes("new-question"));
+  assert.equal(new Set([withExtra.id, ...withExtra.state.queue]).size, 37);
+
+  // Gap of several days advances through the queue, no repeats.
+  let s3 = advanceDailyState(null, answers(), start, {}).state;
+  const gapDay = new Date(start); gapDay.setDate(gapDay.getDate() + 5);
+  const gapResult = advanceDailyState(s3, answers(), gapDay, {});
+  assert.equal(gapResult.id, s3.queue[4]);
+
   const offAll = Object.fromEntries(answers().map(q => [q.id, true]));
-  assert.equal(dailyAnswer(answers(), start, offAll), null);
-  assert.notEqual(dailyAnswer(answers(), start, { [seen[0]]: true }).id, seen[0]);
+  assert.equal(advanceDailyState(null, answers(), start, offAll).id, null);
+  assert.equal(advanceDailyState(s2, answers(), start, offAll).id, null);
+});
+test("purpose popup once per local day", () => {
+  const d = new Date(2026, 11, 24, 23, 59);
+  assert.equal(localDateKey(d), "2026-12-24");
+  assert.equal(shouldShowPurpose(null, d), true);
+  assert.equal(shouldShowPurpose("2026-12-24", d), false);
+  assert.equal(shouldShowPurpose("2026-12-23", d), true);
+  assert.equal(shouldShowPurpose("garbage", d), true);
+});
+test("storage sanitizing and migration safety", () => {
+  const ids = answers().map(q => q.id);
+  const clean = sanitizeState({
+    lang: "fr", bookmarks: { evil: true, nope: true, hell: false },
+    off: ["evil"], readPrefs: { size: "huge", theme: "dark", spacing: "relaxed" },
+    purposeLastShown: "24/12/2026",
+    daily: { lastDate: "2026-12-24", currentId: "evil",
+      queue: ["hell", "hell", 42, "morality"], cycle: -2 }
+  }, ids);
+  assert.equal(clean.version, 2);
+  assert.equal(clean.lang, "en");
+  assert.deepEqual(clean.bookmarks, { evil: true });
+  assert.deepEqual(clean.off, {});
+  assert.deepEqual(clean.readPrefs, { size: "normal", theme: "dark", spacing: "relaxed" });
+  assert.equal(clean.purposeLastShown, null);
+  assert.deepEqual(clean.daily.queue, ["hell", "morality"]);
+  assert.equal(clean.daily.cycle, 0);
+  assert.deepEqual(sanitizeState("junk", ids).bookmarks, {});
+  assert.deepEqual(sanitizeReadPrefs(null),
+    { size: "normal", theme: "warm", spacing: "normal" });
+});
+test("search highlight escapes HTML without corrupting entities", () => {
+  assert.equal(highlightText("fish & chips", "amp"), "fish &amp; chips");
+  assert.equal(highlightText("<script>alert(1)</script>", "script"),
+    "&lt;<mark>script</mark>&gt;alert(1)&lt;/<mark>script</mark>&gt;");
+  assert.equal(highlightText("mark mark", "mark mark"),
+    "<mark>mark</mark> <mark>mark</mark>");
+  assert.equal(highlightText('a "quoted" <b>', "quoted"),
+    "a &quot;<mark>quoted</mark>&quot; &lt;b&gt;");
+  assert.equal(escapeHtml("<a href='x'>&</a>"),
+    "&lt;a href=&#39;x&#39;&gt;&amp;&lt;/a&gt;");
+  assert.equal(highlightText("Romans 9", "romans"), "<mark>Romans</mark> 9");
 });
 test("manage on/off skipped everywhere, counts, empty pools", () => {
   const off = { evil: true, hell: true };
@@ -177,11 +263,13 @@ test("Reformed Doctrine core, sourced, no neo-Calvinist thinkers", () => {
   assert.ok(searchAnswers(answers(), "칭의").some(q => q.id === "justification"));
 });
 
-test("guideline purpose popup text both languages, no steps in purpose", () => {
+test("guideline purpose popup exact Alex text, Korean, no steps in purpose", () => {
   assert.equal(CONTENT.guideline.purpose,
-    "Train to answer hard questions with gentleness and respect, from a Reformed perspective, pointing to Scripture and Christ. No neutral ground. No winning by pride. Truth with love.");
+    "A Reformed Christian answers from Scripture, with a clear mind and a gentle heart. We do not need to win by pressure. We tell the truth, expose false starting points, and point to Christ. In daily life this means prayer, holiness, honest work, love for neighbor, and readiness to give a reason for our hope. Live it: pray, repent quickly, work honestly, love your neighbor, protect the weak, and stay ready to answer with gentleness and respect.");
   assert.ok(/[가-힣]/.test(KO.guideline.purpose));
-  assert.ok(KO.guideline.purpose.includes("중립 지대"));
+  for (const term of ["개혁주의 그리스도인", "압박으로 이기려 하지 않습니다",
+    "잘못된 출발점", "그리스도를 가리킵니다", "약한 자를 보호", "온유와 존중"])
+    assert.ok(KO.guideline.purpose.includes(term), term);
   assert.equal(CONTENT.guideline.steps.length, 5);
 });
 test("evidence chain internal inconsistencies, prove scientifically, Korean", () => {

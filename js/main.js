@@ -1,11 +1,13 @@
 import { CONTENT } from "./content.js";
 import { answers, localize, guidelineFor, themeLabel, topicCounts,
-  enabledAnswers, searchAnswers, askAnswers, askSuggestions, closestTopics,
-  nextAnswer, testPoolFor, dailyAnswer } from "./engine.js";
+  enabledAnswers, searchAnswers, askAnswers, closestTopics,
+  nextAnswer, testPoolFor, advanceDailyState, sanitizeState,
+  localDateKey, shouldShowPurpose, escapeHtml as esc,
+  highlightText as mark } from "./engine.js";
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.9.0",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v1.0.0",
     learn:"Learn", test:"Test", daily:"Daily", cheatsheet:"Cheatsheet", guideline:"Guideline",
     question:"Question", context:"Context",
     sayIt:"Say it like this", verses:"Scripture",
@@ -15,23 +17,18 @@ const UI = {
     all:"All", byTheme:"By theme", bookmarked:"Bookmarked", offFilter:"Hidden",
     allQuestions:"All Questions", settings:"Settings", language:"Language",
     manage:"Hidden questions", manageHint:"Only hidden questions are listed here. Unhide one to bring it back to Daily, Learn, and Test.",
-    hide:"Hide", unhide:"Unhide", show:"Show", hidden:"Hidden", expand:"Tap to expand for the full answer",
+    hide:"Hide", unhide:"Unhide", hidden:"Hidden", expand:"Tap to expand for the full answer",
     resetHidden:"Reset hidden questions", resetBookmarks:"Reset bookmarks",
     confirmResetHidden:"Show all hidden questions again?",
     confirmResetBookmarks:"Remove all bookmarks?",
     confirm:"Yes, reset", cancel:"Cancel", close:"Close",
-    questions:"questions", enabledOf:"enabled",
     noBookmarks:"No starred questions yet. Tap ☆ next to a question to bookmark it.",
     noOff:"No questions are hidden.",
     allOff:"All questions are hidden. Show some again in Settings.",
     topicEmpty:"No enabled questions in this topic. Show some again in Settings.",
     searchPh:"Ask a question, or search keywords, arguments, verses...",
     searchHint:"Best answer first. Say it like this comes first. Tap a result to expand. ☆ bookmarks. Use Hide only when you mean to skip a question.",
-    noMatches:"No close answer yet. Closest topics:",
-    allThemes:"All topics", step:"Step", of:"of", tapNext:"Tap this box for the next step",
-    back:"Back", restart:"Start again", do:"Do", say:"Say", avoid:"Avoid", verse:"Verse",
-    liveIt:"Live it: pray, repent quickly, work honestly, love your neighbor, protect the weak, and stay ready to answer with gentleness and respect.",
-    dailyTitle:"Daily question", dailyHint:"One question a day, randomized with no repeats until every enabled question has appeared.",
+    noMatches:"No close answer yet. Closest topics:", step:"Step", of:"of", back:"Back", restart:"Start again",
     bestMatch:"Best match", otherMatches:"Other close answers",
     offline:"iPhone offline: Safari Share → Add to Home Screen, open once online, then use offline.",
     starOn:"Bookmarked", starOff:"Bookmark this question",
@@ -40,7 +37,7 @@ const UI = {
     lineSpacing:"Line spacing", normal:"Normal", large:"Large", extraLarge:"Extra large",
     warm:"Warm", highContrast:"High contrast", dark:"Dark",
     compact:"Compact", relaxed:"Relaxed" },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.9.0",
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v1.0.0",
     learn:"배우기", test:"시험", daily:"오늘의 질문", cheatsheet:"요약표", guideline:"지침",
     question:"질문", context:"맥락",
     sayIt:"이렇게 말하십시오", verses:"성경",
@@ -50,23 +47,18 @@ const UI = {
     all:"전체", byTheme:"주제별", bookmarked:"북마크", offFilter:"숨김",
     allQuestions:"모든 질문", settings:"설정", language:"언어",
     manage:"숨긴 질문", manageHint:"여기에는 숨긴 질문만 나옵니다. 다시 보이게 하면 오늘의 질문, 배우기, 시험에 돌아옵니다.",
-    hide:"숨기기", unhide:"다시 보이기", show:"보이기", hidden:"숨김", expand:"눌러서 전체 답 보기",
+    hide:"숨기기", unhide:"다시 보이기", hidden:"숨김", expand:"눌러서 전체 답 보기",
     resetHidden:"숨긴 질문 초기화", resetBookmarks:"북마크 초기화",
     confirmResetHidden:"숨긴 질문을 모두 다시 보이게 하겠습니까?",
     confirmResetBookmarks:"북마크를 모두 지우겠습니까?",
     confirm:"예, 초기화", cancel:"취소", close:"닫기",
-    questions:"개 질문", enabledOf:"개 켜짐",
     noBookmarks:"아직 별표한 질문이 없습니다. 질문 옆 ☆를 눌러 북마크하십시오.",
     noOff:"숨긴 질문이 없습니다.",
     allOff:"모든 질문이 숨겨져 있습니다. 설정에서 일부를 다시 보이게 하십시오.",
     topicEmpty:"이 주제에 켜진 질문이 없습니다. 설정에서 일부를 다시 보이게 하십시오.",
     searchPh:"질문을 입력하거나 핵심어, 논증, 구절을 검색...",
     searchHint:"가장 좋은 답이 먼저 나옵니다. 이렇게 말하십시오가 먼저 보입니다. 결과를 눌러 펼치십시오. ☆는 북마크입니다. 질문을 건너뛰려 할 때만 숨기기를 누르십시오.",
-    noMatches:"아직 가까운 답이 없습니다. 가장 가까운 주제:",
-    allThemes:"모든 주제", step:"단계", of:"/", tapNext:"다음 단계를 보려면 이 상자를 누르십시오",
-    back:"뒤로", restart:"처음부터", do:"할 일", say:"말할 것", avoid:"피할 것", verse:"구절",
-    liveIt:"삶으로 실천하십시오. 기도하고, 속히 회개하고, 정직하게 일하고, 이웃을 사랑하고, 약한 자를 보호하며, 온유와 존중으로 대답할 준비를 하십시오.",
-    dailyTitle:"오늘의 질문", dailyHint:"하루에 한 질문, 켜진 모든 질문이 나올 때까지 반복 없이 무작위로 나옵니다.",
+    noMatches:"아직 가까운 답이 없습니다. 가장 가까운 주제:", step:"단계", of:"/", back:"뒤로", restart:"처음부터",
     bestMatch:"가장 좋은 일치", otherMatches:"다른 가까운 답",
     offline:"iPhone 오프라인: Safari 공유 → 홈 화면에 추가, 온라인으로 한 번 연 뒤 오프라인으로 사용하십시오.",
     starOn:"북마크됨", starOff:"이 질문 북마크",
@@ -77,39 +69,53 @@ const UI = {
     compact:"촘촘하게", relaxed:"넓게" }
 };
 
-let lang = load("apologetics-lang-v1", "en") === "ko" ? "ko" : "en";
-let bookmarks = load("apologetics-bookmarks-v1", migrateBookmarks());
-let off = load("apologetics-off-v1", {});
+const STATE_KEY = "apologetics-state-v2";
+const validIds = all.map(q => q.id);
+function loadJson(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+}
+function initialState() {
+  const saved = loadJson(STATE_KEY);
+  if (saved) return sanitizeState(saved, validIds);
+  // Migrate v0.9 and older single-purpose keys once, then persist as v2.
+  const legacyLocal = loadJson("apologetics-local-v1") || {};
+  return sanitizeState({
+    lang: loadJson("apologetics-lang-v1"),
+    bookmarks: loadJson("apologetics-bookmarks-v1") || legacyLocal.bookmarks,
+    off: loadJson("apologetics-off-v1"),
+    readPrefs: loadJson("apologetics-read-v1")
+  }, validIds);
+}
+let state = initialState();
+let lang = state.lang;
+let bookmarks = state.bookmarks;
+let off = state.off;
 let mode = "daily";
 let settingsOpen = false;
-let purposeOpen = true;
-let readPrefs = { size:"normal", theme:"warm", spacing:"normal", ...load("apologetics-read-v1", {}) };
+let purposeOpen = shouldShowPurpose(state.purposeLastShown);
+if (purposeOpen) state.purposeLastShown = localDateKey();
+let readPrefs = state.readPrefs;
 let confirmReset = null; // null | hidden | bookmarks
 let learnTopic = "All";
 let current = nextAnswer(enabledAnswers(all, off)) || all[0];
 let revealed = false;
 let sheetFilter = "all";       // all | theme:<topic> | bookmarked | off
 let sheetQuery = "";
+let sheetOpen = new Set();
 let testType = "all";           // all | theme | bookmarked
 let testTheme = CONTENT.themes[0];
 let guideStep = 0;
+let purposeRenderedFor = null;
+let settingsWasOpen = false;
+let focusAfterRender = null;
+function persist() {
+  state = { ...state, version: 2, lang, bookmarks, off, readPrefs };
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch { /* private mode / quota: keep running in memory */ }
+}
+persist();
 const app = document.querySelector("#app");
 const t = () => UI[lang];
 
-function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
-function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-function migrateBookmarks() {
-  const old = load("apologetics-local-v1", {});
-  return old && old.bookmarks ? old.bookmarks : {};
-}
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function mark(text, term) {
-  let out = esc(text);
-  for (const w of String(term || "").toLowerCase().split(/\s+/).filter(w => w.length > 1)) {
-    out = out.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>");
-  }
-  return out;
-}
 const L = q => localize(q, lang);
 const starred = q => !!bookmarks[q.id];
 const isOff = q => !!off[q.id];
@@ -122,7 +128,9 @@ function applyReadPrefs() {
 function renderPurpose() {
   const overlay = document.querySelector("#purposeOverlay");
   overlay.hidden = !purposeOpen;
-  if (!purposeOpen) { overlay.innerHTML = ""; return; }
+  if (!purposeOpen) { overlay.innerHTML = ""; purposeRenderedFor = null; return; }
+  if (purposeRenderedFor === lang) return; // do not rebuild / steal focus
+  purposeRenderedFor = lang;
   const g = guidelineFor(lang);
   overlay.innerHTML = `<div class="overlayBackdrop" data-purpose-dismiss>
     <section class="purposeCard" role="dialog" aria-modal="true" aria-label="${esc(t().purposeTitle)}">
@@ -130,11 +138,15 @@ function renderPurpose() {
       <button id="purposeDismiss" class="primary">${esc(t().purposeDismiss)}</button>
     </section></div>`;
   overlay.querySelector("[data-purpose-dismiss]").onclick = dismissPurpose;
+  overlay.querySelector("#purposeDismiss").focus();
 }
 function dismissPurpose() {
-  purposeOpen = false; mode = "daily"; revealed = false; render();
+  purposeOpen = false; mode = "daily"; revealed = false;
+  focusAfterRender = '[data-mode="daily"]';
+  render();
 }
 function chrome() {
+  document.body.classList.toggle("modal-open", purposeOpen || settingsOpen);
   applyReadPrefs();
   document.documentElement.lang = lang;
   document.querySelector("#appTitle").textContent = t().title;
@@ -159,9 +171,17 @@ function readOption(group, value, label) {
   const active = readPrefs[group] === value;
   return `<button data-read-${group}="${value}" class="${active ? "active" : ""}" aria-pressed="${active}">${label}</button>`;
 }
-function closeSettings() { settingsOpen = false; confirmReset = null; render(); }
+function closeSettings() {
+  settingsOpen = false; confirmReset = null;
+  focusAfterRender = "#settingsBtn";
+  render();
+}
 function renderSettings() {
   const panel = document.querySelector("#settingsPanel");
+  const wasOpen = settingsWasOpen;
+  settingsWasOpen = settingsOpen;
+  const oldScroll = panel.querySelector(".settingsScroll")?.scrollTop || 0;
+  const activeKey = wasOpen && settingsOpen ? elementKey(document.activeElement) : null;
   panel.hidden = !settingsOpen;
   if (!settingsOpen) { panel.innerHTML = ""; return; }
   const hiddenQuestions = all.filter(q => isOff(q));
@@ -205,34 +225,64 @@ function renderSettings() {
   panel.querySelector("#settingsClose").onclick = closeSettings;
   panel.querySelector("#langToggle").onclick = () => {
     lang = lang === "en" ? "ko" : "en";
-    save("apologetics-lang-v1", lang); render();
+    persist(); render();
   };
   for (const group of ["size", "theme", "spacing"]) {
     panel.querySelectorAll(`[data-read-${group}]`).forEach(b => b.onclick = () => {
       readPrefs[group] = b.dataset["read" + group[0].toUpperCase() + group.slice(1)];
-      save("apologetics-read-v1", readPrefs); render();
+      persist(); render();
     });
   }
   panel.querySelectorAll("[data-unhide]").forEach(b => b.onclick = () => {
     delete off[b.dataset.unhide];
-    save("apologetics-off-v1", off);
+    persist();
     render();
   });
   panel.querySelector("#resetHidden").onclick = () => { confirmReset = "hidden"; render(); };
   panel.querySelector("#resetBookmarks").onclick = () => { confirmReset = "bookmarks"; render(); };
   const cb = panel.querySelector("#confirmResetBtn");
   if (cb) cb.onclick = () => {
-    if (confirmReset === "hidden") { off = {}; save("apologetics-off-v1", off); }
-    if (confirmReset === "bookmarks") { bookmarks = {}; save("apologetics-bookmarks-v1", bookmarks); }
+    if (confirmReset === "hidden") { off = {}; persist(); }
+    if (confirmReset === "bookmarks") { bookmarks = {}; persist(); }
     confirmReset = null; render();
   };
   const xb = panel.querySelector("#cancelResetBtn");
   if (xb) xb.onclick = () => { confirmReset = null; render(); };
+  const scroller = panel.querySelector(".settingsScroll");
+  if (scroller) scroller.scrollTop = oldScroll;
+  if (!wasOpen) panel.querySelector("#settingsClose")?.focus();
+  else if (activeKey) (panel.querySelector(activeKey) || panel.querySelector("#settingsClose"))?.focus();
+}
+function elementKey(el) {
+  if (!el || el === document.body) return null;
+  if (el.id) return "#" + CSS.escape(el.id);
+  for (const [name, value] of Object.entries(el.dataset || {})) {
+    const attr = "data-" + name.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
+    return `[${attr}="${CSS.escape(value)}"]`;
+  }
+  return null;
 }
 document.addEventListener("keydown", e => {
-  if (e.key !== "Escape") return;
-  if (purposeOpen) dismissPurpose();
-  else if (settingsOpen) closeSettings();
+  const overlay = purposeOpen ? document.querySelector("#purposeOverlay")
+    : settingsOpen ? document.querySelector("#settingsPanel") : null;
+  if (e.key === "Escape") {
+    if (purposeOpen) dismissPurpose();
+    else if (settingsOpen) closeSettings();
+    return;
+  }
+  if (e.key !== "Tab" || !overlay) return;
+  const focusables = [...overlay.querySelectorAll(
+    'button:not([disabled]), input, [href], [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.offsetParent !== null);
+  if (!focusables.length) return;
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (!overlay.contains(document.activeElement)) {
+    e.preventDefault(); (e.shiftKey ? last : first).focus();
+  } else if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault(); first.focus();
+  }
 });
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   mode = b.dataset.mode; revealed = false; render();
@@ -255,27 +305,36 @@ function questionBox(q, term = "") {
     `<p class="metaRow"><span class="meta">${esc(v.themeLabel)}</span>${hideBtn(q)}</p>
      <p class="question">${starBtn(q)} “${mark(v.question, term)}”</p>`);
 }
-function sayBox(q, term = "") {
+function sayBoxText(text, term = "") {
   return box("say", t().sayIt,
-    `<div class="sayBubble"><p class="sayText">${mark(L(q).sayIt, term)}</p></div>`);
+    `<div class="sayBubble"><p class="sayText">${mark(text, term)}</p></div>`);
 }
-function contextBox(q, term = "") {
-  return box("context", t().context, `<ul>${L(q).context.map(p => `<li>${mark(p, term)}</li>`).join("")}</ul>`);
+function contextBoxItems(items, term = "") {
+  return box("context", t().context,
+    `<ul>${items.map(p => `<li>${mark(p, term)}</li>`).join("")}</ul>`);
 }
-function verseBox(q, term = "") {
+function verseBoxItems(verses, term = "") {
   return box("verses", t().verses,
-    `<ul>${L(q).verses.map(v => `<li><strong>${mark(v.ref, term)}</strong> — “${mark(v.phrase, term)}”</li>`).join("")}</ul>`);
+    `<ul>${verses.map(v => `<li><strong>${mark(v.ref, term)}</strong> — “${mark(v.phrase, term)}”</li>`).join("")}</ul>`);
 }
+function followupBoxText(critique, answer, term = "") {
+  return box("followup", t().followup,
+    `<p class="critique">“${mark(critique, term)}”</p><p>${mark(answer, term)}</p>`);
+}
+// One shared card renderer for questions and Guideline steps, in the
+// settled order: Say it like this, Context, Answer follow-up, Scripture.
+function cardBoxes(card, term = "") {
+  return sayBoxText(card.sayIt, term) + contextBoxItems(card.context, term) +
+    followupBoxText(card.followupCritique, card.followupAnswer, term) +
+    verseBoxItems(card.verses, term);
+}
+function contextBox(q, term = "") { return contextBoxItems(L(q).context, term); }
+function verseBox(q, term = "") { return verseBoxItems(L(q).verses, term); }
 function followupBox(q, term = "") {
   const v = L(q);
-  return box("followup", t().followup,
-    `<p class="critique">“${mark(v.followupCritique, term)}”</p>
-     <p>${mark(v.followupAnswer, term)}</p>`);
+  return followupBoxText(v.followupCritique, v.followupAnswer, term);
 }
-function fullBoxes(q, term = "") {
-  return sayBox(q, term) + contextBox(q, term) +
-    followupBox(q, term) + verseBox(q, term);
-}
+function fullBoxes(q, term = "") { return cardBoxes(L(q), term); }
 function actions() {
   return `<div class="actions"><button id="testMe">${t().testMe}</button><button id="next" class="primary">${t().next}</button></div>`;
 }
@@ -284,15 +343,15 @@ function bindStars(root = document) {
     e.preventDefault(); e.stopPropagation();
     const id = b.dataset.star;
     if (bookmarks[id]) delete bookmarks[id]; else bookmarks[id] = true;
-    save("apologetics-bookmarks-v1", bookmarks); render();
+    persist(); render();
   });
 }
 function bindHide(root = document) {
   root.querySelectorAll("[data-hide-question]").forEach(b => b.onclick = e => {
     e.preventDefault(); e.stopPropagation();
     const id = b.dataset.hideQuestion;
-    if (off[id]) delete off[id]; else off[id] = true;
-    save("apologetics-off-v1", off);
+    if (off[id]) delete off[id]; else { off[id] = true; revealed = false; }
+    persist();
     if (off[current.id]) {
       const poolNow = enabledAnswers(all, off);
       if (poolNow.length) current = nextAnswer(poolNow);
@@ -321,12 +380,19 @@ function bindActions(list) {
 function emptyBox(msg) { return box("question", t().question, `<p>${msg}</p>`); }
 
 function render() {
+  const activeKey = purposeOpen || settingsOpen ? null
+    : elementKey(document.activeElement);
   chrome();
-  if (mode === "cheatsheet") return renderSheet();
-  if (mode === "guideline") return renderGuideline();
-  if (mode === "daily") return renderDaily();
-  if (mode === "test") return renderTest();
-  return renderLearn();
+  if (mode === "cheatsheet") renderSheet();
+  else if (mode === "guideline") renderGuideline();
+  else if (mode === "daily") renderDaily();
+  else if (mode === "test") renderTest();
+  else renderLearn();
+  const target = focusAfterRender || activeKey;
+  focusAfterRender = null;
+  if (target && !purposeOpen && !settingsOpen) {
+    document.querySelector(target)?.focus({ preventScroll: true });
+  }
 }
 
 function renderLearn() {
@@ -359,7 +425,12 @@ function renderLearn() {
 }
 
 function renderDaily() {
-  const q = dailyAnswer(all, new Date(), off);
+  const result = advanceDailyState(state.daily, all, new Date(), off);
+  if (JSON.stringify(result.state) !== JSON.stringify(state.daily)) {
+    state.daily = result.state;
+    persist();
+  }
+  const q = all.find(item => item.id === result.id) || null;
   if (!q) { app.innerHTML = emptyBox(t().allOff); return; }
   current = q;
   let body = questionBox(q) + `<p class="hint">${t().recall}</p>`;
@@ -433,7 +504,7 @@ function renderSheet() {
        `<button data-sheet-filter="${id}" class="${id === sheetFilter ? "active" : ""}" aria-pressed="${id === sheetFilter}">${label}</button>`).join("")}</div>
      <div id="sheet"></div>`;
   document.querySelectorAll("[data-sheet-filter]").forEach(b => b.onclick = () => {
-    sheetFilter = b.dataset.sheetFilter; renderSheet();
+    sheetFilter = b.dataset.sheetFilter; render();
   });
   const draw = () => {
     sheetQuery = document.querySelector("#search").value.trim();
@@ -459,13 +530,19 @@ function renderSheet() {
       const v = L(q);
       const head = sheetQuery && i === 0 ? `<h2 class="askHead">${t().bestMatch}</h2>`
         : sheetQuery && i === 1 ? `<h2 class="askHead">${t().otherMatches}</h2>` : "";
-      return head + `<details class="result${isOff(q) ? " isOff" : ""}"${sheetQuery && i === 0 ? " open" : ""}>
+      return head + `<details class="result${isOff(q) ? " isOff" : ""}" data-result-id="${esc(q.id)}"${(sheetQuery && i === 0) || sheetOpen.has(q.id) ? " open" : ""}>
        <summary>${starBtn(q)}<strong>${mark(v.topic, sheetQuery)}</strong> • ${esc(v.themeLabel)}${isOff(q) ? " • " + t().hidden : ""} ${hideBtn(q)}<br>
        <span class="questionSmall">“${mark(v.question, sheetQuery)}”</span>
        <span class="sayBubble sheetSay"><strong>${t().sayIt}:</strong> ${mark(v.sayIt, sheetQuery)}</span>
        <span class="expandHint">${t().expand}</span></summary>
        ${contextBox(q, sheetQuery)}${followupBox(q, sheetQuery)}${verseBox(q, sheetQuery)}</details>`;
     }).join("");
+    sheet.querySelectorAll("details.result").forEach(d => {
+      d.ontoggle = () => {
+        if (d.open) sheetOpen.add(d.dataset.resultId);
+        else sheetOpen.delete(d.dataset.resultId);
+      };
+    });
     bindStars(sheet); bindHide(sheet);
   };
   document.querySelector("#search").oninput = draw;
@@ -474,26 +551,26 @@ function renderSheet() {
 
 function renderGuideline() {
   const g = guidelineFor(lang);
-  const s = g.steps[guideStep];
+  guideStep = Math.min(Math.max(guideStep, 0), g.steps.length - 1);
+  const step = g.steps[guideStep];
   const last = guideStep === g.steps.length - 1;
   app.innerHTML =
-    box("guideline", esc(g.title), `<p>${esc(g.intro)}</p><p><strong>${t().liveIt}</strong></p>`) +
-    `<button class="workflowBox" id="workflowBox" aria-label="${esc(t().tapNext)}">
-       <span class="stepMeta">${t().step} ${guideStep + 1} ${t().of} ${g.steps.length}</span>
-       <span class="stepTitle">${esc(s.title)}</span>
-       <span class="stepLine"><strong>${t().do}:</strong> ${esc(s.do)}</span>
-       <span class="stepLine"><strong>${t().say}:</strong> ${esc(s.say)}</span>
-       <span class="stepLine"><strong>${t().avoid}:</strong> ${esc(s.avoid)}</span>
-       <span class="stepLine"><strong>${t().verse}:</strong> ${esc(s.verse)}</span>
-       <span class="dots">${g.steps.map((_, i) => `<span class="dot${i === guideStep ? " on" : ""}"></span>`).join("")}</span>
-       <span class="tapHint">${last ? t().restart : t().tapNext} →</span>
-     </button>
-     <div class="actions"><button id="guideBack" ${guideStep === 0 ? "disabled" : ""}>← ${t().back}</button></div>`;
-  document.querySelector("#workflowBox").onclick = () => {
-    guideStep = last ? 0 : guideStep + 1; render();
-  };
+    box("guideline", `${t().step} ${guideStep + 1} ${t().of} ${g.steps.length}`,
+      `<p class="question">${esc(step.title)}</p>
+       <p class="guideDots" aria-hidden="true">${g.steps.map((_, i) =>
+         `<span class="dot${i === guideStep ? " on" : ""}"></span>`).join("")}</p>`) +
+    cardBoxes(step) +
+    `<div class="actions">
+       <button id="guideBack" ${guideStep === 0 ? "disabled" : ""}>← ${t().back}</button>
+       <button id="guideNext" class="primary">${last ? t().restart : t().next} →</button>
+     </div>`;
   document.querySelector("#guideBack").onclick = () => {
-    if (guideStep > 0) guideStep -= 1; render();
+    if (guideStep > 0) guideStep -= 1;
+    render(); window.scrollTo(0, 0);
+  };
+  document.querySelector("#guideNext").onclick = () => {
+    guideStep = last ? 0 : guideStep + 1;
+    render(); window.scrollTo(0, 0);
   };
 }
 

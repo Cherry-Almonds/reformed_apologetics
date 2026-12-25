@@ -10,9 +10,10 @@ Keep only: star bookmark next to the question, Test me! / Next, automatic
 follow-up after reveal, verses inside the answer. No drills, copy, grading,
 progress, opponent packs, or local notes/highlight/edit.
 
-Daily first: date-seeded permutation, no repeats per cycle, reshuffle next
-cycle, respects hidden. Hidden answer, Reveal like Test, star bookmark,
-no Next/Test me.
+Daily first: persisted randomized queue, no repeats per cycle, reshuffle
+next cycle, respects hidden; hiding/adding does not reshuffle the cycle.
+Purpose popup once per local day. Hidden answer, Reveal like Test, star
+bookmark, no Next/Test me.
 Learn: topic cards, name and enabled/total count only, no descriptions.
 Test: three types (All, By theme, Bookmarked) with enabled counts on every
 category, recall out loud, reveal Say it like this, Context, Answer
@@ -25,7 +26,8 @@ Settings overlay: Korean toggle, Easier Read, hidden questions only
 listed for unhiding, reset unhide/bookmarks each with confirmation.
 Deliberate Hide from question/Cheatsheet, no accidental On toggle; hidden
 skipped in Daily/Learn/Test, searchable dimmed in Cheatsheet.
-Guideline: one clickable box, 5 steps, click transitions to the next step.
+Guideline: 5 steps as shared cards (title, Say it like this, Context,
+Answer follow-up, Scripture), Back/Next and dots.
 Compact collected boxes, sticky actions, no wall of text, not collapsible;
 mobile scrolling acceptable but minimized.
 Korean: EN/한국어 toggle in Settings, full content in js/content-ko.js
@@ -52,3 +54,7 @@ plain-language reviewed EN/KO with length/simplicity tests.
 v0.9.0: simple structure everywhere EN/KO; Correct/Why duplication removed;
 Context exactly 3 bullets; substantial Answer follow-up; Scripture last
 with brief excerpt from exactly 2 verses; approved sin render text.
+
+v1.0.0: exact purpose popup once per local day; Guideline shared card
+renderer; Daily queue state; versioned/sanitized storage migration; modal
+focus trap/restore; safe search highlight; dead code removed; SW v12.

@@ -9,9 +9,11 @@ Heart of the tool: tough question -> say it simply -> context -> follow-up
 Simple language, short sentences, substance kept. No scores.
 EN / 한국어 toggle with full Korean content; verse references stay in English.
 
-- Daily (first tab): one date-seeded randomized question a day, no repeats
-  until every enabled question has appeared, then reshuffle. Hidden answer,
+- Daily (first tab): one randomized question a day from a persisted queue,
+  no repeats until every enabled question has appeared, then reshuffle.
+  Hiding or adding a question does not reshuffle the cycle. Hidden answer,
   Reveal button like Test, star bookmark, no Next / Test me.
+- Guideline purpose popup shows once per local day, then Go to Daily.
 - Learn: topic cards with name and enabled/total count only, plus All
   Questions. Boxed Question, Say it like this, Context, Answer follow-up,
   Scripture.
@@ -22,7 +24,9 @@ EN / 한국어 toggle with full Korean content; verse references stay in English
   first. Each result shows a substantial Say it like this bubble first;
   expand for Context, Answer follow-up, and Scripture. Topic tabs plus
   Bookmarked and Hidden filters.
-- Guideline: one clickable workflow box, 5 steps. Click to move to next step.
+- Guideline: 5 steps in the same card style as Daily/Test/Learn: step title,
+  Say it like this, Context (3 bullets), Answer follow-up, Scripture at the
+  bottom, with Back/Next and dots.
 - ☆ bookmarks next to the question. No On toggle next to questions.
 - Settings (⚙) overlay: Korean toggle, Easier Read, and only the hidden
   questions listed for unhiding (empty state when none), plus reset
@@ -103,3 +107,12 @@ response and Why duplication removed; vague catechism jargon replaced with
 plain meaning without sacrificing doctrine. Sin uses the approved render
 text. Cheatsheet shows Say it first and expands to Context, Answer
 follow-up, and Scripture; Daily, Test, and Learn use the same order.
+
+v1.0.0: daily popup and guideline. Purpose popup uses Alex's exact text,
+shows once per local day, and dismisses with Go to Daily. Guideline steps
+use the shared Say it like this / Context / Answer follow-up / Scripture
+card renderer. Bug fixes: persisted Daily queue so hiding/adding does not
+reshuffle, versioned localStorage state with migration and sanitizing,
+modal focus trap/restore and scroll lock, search highlight HTML escaping,
+expanded Cheatsheet results preserved across star/hide, dead CSS/UI code
+removed, and service worker caches only successful same-origin responses.

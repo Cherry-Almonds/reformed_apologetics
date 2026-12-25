@@ -1,13 +1,13 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("PWA and relative paths, v0.9.0 cache v11, daily first, settings gear", () => {
+test("PWA and relative paths, v1.0.0 cache v12, daily first, settings gear", () => {
   const h = read("index.html");
   assert.match(h, /apple-mobile-web-app-capable/);
   assert.match(h, /manifest\.webmanifest/);
   assert.doesNotMatch(h, /href="\//);
-  assert.match(h, /v0\.9\.0/);
-  assert.match(read("service-worker.js"), /apologetics-trainer-v11/);
+  assert.match(h, /v1\.0\.0/);
+  assert.match(read("service-worker.js"), /apologetics-trainer-v12/);
   assert.match(read("service-worker.js"), /content-ko\.js/);
   for (const mode of ["learn", "test", "daily", "cheatsheet", "guideline"]) {
     assert.ok(h.includes(`data-mode="${mode}"`), mode);
@@ -20,7 +20,7 @@ test("PWA and relative paths, v0.9.0 cache v11, daily first, settings gear", () 
 });
 test("simplified: star, Test me, next only; removed options gone", () => {
   const m = read("js/main.js"), h = read("index.html"), all = m + h;
-  for (const s of ["☆", "★", "data-star", "Test me!", "시험해 보세요!", "apologetics-bookmarks-v1"]) {
+  for (const s of ["☆", "★", "data-star", "Test me!", "시험해 보세요!", "apologetics-state-v2"]) {
     assert.ok(all.includes(s), s);
   }
   assert.match(m, /id="testMe"/);
@@ -45,35 +45,41 @@ test("test three types, reveal Say Context follow-up Scripture order", () => {
   }
   const testFn = m.slice(m.indexOf("function renderTest"), m.indexOf("function bindTestChips"));
   assert.match(testFn, /fullBoxes\(q\)/);
-  assert.match(m, /function fullBoxes[\s\S]*sayBox\(q, term\) \+ contextBox\(q, term\) \+[\s\S]*followupBox\(q, term\) \+ verseBox\(q, term\)/);
-  assert.match(m, /<ul>\$\{L\(q\)\.context/); // context as bulleted list
+  assert.match(m, /function cardBoxes[\s\S]*sayBoxText\(card\.sayIt, term\) \+ contextBoxItems\(card\.context, term\) \+[\s\S]*followupBoxText\(card\.followupCritique, card\.followupAnswer, term\) \+[\s\S]*verseBoxItems\(card\.verses, term\)/);
+  assert.match(m, /<ul>\$\{items\.map/); // context as bulleted list
 });
 test("cheatsheet search expandable with matched highlight", () => {
   const m = read("js/main.js");
   assert.match(m, /Ask a question, or search keywords, arguments, verses/);
   assert.match(m, /<details class="result/);
-  assert.match(m, /<mark>\$1<\/mark>/);
+  assert.match(m, /highlightText as mark/);
   assert.match(m, /searchAnswers/);
 });
-test("guideline one clickable box transitions through 5 steps", () => {
+test("guideline cards share Daily/Test/Learn style, Back/Next dots", () => {
   const m = read("js/main.js"), css = read("styles.css");
-  assert.match(m, /class="workflowBox" id="workflowBox"/);
-  assert.match(m, /guideStep = last \? 0 : guideStep \+ 1/);
-  assert.match(m, /class="dots"/);
-  assert.doesNotMatch(m, /details class="step"/);
-  assert.ok(css.includes("workflowBox"));
+  assert.doesNotMatch(m, /workflowBox|tapNext|Tap this box/);
+  assert.match(m, /function cardBoxes\(card, term = ""\)/);
+  assert.match(m, /function fullBoxes\(q, term = ""\) \{ return cardBoxes\(L\(q\), term\); \}/);
+  const guideFn = m.slice(m.indexOf("function renderGuideline"));
+  assert.match(guideFn, /cardBoxes\(step\)/);
+  assert.match(guideFn, /id="guideBack"/);
+  assert.match(guideFn, /id="guideNext"/);
+  assert.match(guideFn, /guideDots/);
+  assert.match(guideFn, /guideStep = last \? 0 : guideStep \+ 1/);
   for (const label of ["Question", "Say it like this", "Context",
     "Answer follow-up", "Scripture"]) {
     assert.ok(m.includes(label), label);
   }
-  for (const cls of ["box-question", "box-say", "box-context", "box-followup", "box-verses", "box-guideline", "box-ask"]) {
+  for (const cls of ["box-question", "box-say", "box-context", "box-followup", "box-verses", "box-guideline"]) {
     assert.ok(css.includes(cls), cls);
   }
+  for (const dead of [".workflowBox", ".box-moves", ".box-ask", ".box-principles", ".fileBtn", ".flow{"])
+    assert.ok(!css.includes(dead), "dead CSS removed: " + dead);
 });
 test("merged ask/search, settings manage, learn topics, accessibility", () => {
   const m = read("js/main.js"), h = read("index.html"), css = read("styles.css");
   for (const s of ["askAnswers", "closestTopics", "Best match", "data-sheet-filter",
-    "dailyAnswer", "Daily question", "오늘의 질문", "data-hide-question", "data-unhide", "apologetics-off-v1",
+    "advanceDailyState", "data-hide-question", "data-unhide", "apologetics-state-v2",
     "renderSettings", "settingsPanel", "Hidden questions", "숨긴 질문",
     "data-learn-topic", "topicCounts", "All Questions",
     "aria-pressed", "aria-label", "맥락", "후속 질문에 답하기", "성경", "apologetics-lang-v1"]) {
@@ -112,7 +118,8 @@ test("settings reset confirmation, daily reveal no next, counts, no on toggle", 
 
 test("startup purpose popup, settings overlay, easier read, cheatsheet topic tabs", () => {
   const m = read("js/main.js"), h = read("index.html"), css = read("styles.css");
-  for (const x of ["purposeOverlay", "purposeOpen = true", "renderPurpose", "dismissPurpose",
+  for (const x of ["purposeOverlay", "shouldShowPurpose(state.purposeLastShown)",
+    "state.purposeLastShown = localDateKey()", "renderPurpose", "dismissPurpose",
     'mode = "daily"', "Go to Daily.", "오늘의 질문으로 가기", "guidelineFor(lang)",
     "overlayBackdrop", "settingsCard", "settingsScroll", "settingsClose",
     "data-settings-backdrop", '"Escape"', "closeSettings",
@@ -124,19 +131,28 @@ test("startup purpose popup, settings overlay, easier read, cheatsheet topic tab
   }
   const purposeFn = m.slice(m.indexOf("function renderPurpose"), m.indexOf("function dismissPurpose"));
   assert.match(purposeFn, /g\.purpose/);
-  assert.doesNotMatch(purposeFn, /steps|workflowBox|guideStep/);
+  assert.doesNotMatch(purposeFn, /steps|guideStep|cardBoxes/);
   assert.ok(css.includes("position:fixed") && css.includes("overflow-y:auto"));
   assert.ok(css.includes('data-text-size="extra-large"'));
   assert.ok(css.includes('data-read-theme="dark"') && css.includes('data-read-theme="high-contrast"'));
   assert.ok(css.includes('data-line-spacing="relaxed"'));
-  // guideline tab still revisits 5 steps
+  // guideline tab still revisits 5 steps as shared cards
   assert.match(m, /function renderGuideline/);
   assert.match(m, /g\.steps\[guideStep\]/);
+  assert.match(m, /cardBoxes\(step\)/);
+  // modal focus trap, Esc/backdrop, focus restore, scroll lock
+  for (const x of ['e.key !== "Tab"', "focusables", "focusAfterRender",
+    "modal-open", "purposeRenderedFor", "settingsWasOpen", "oldScroll"])
+    assert.ok(m.includes(x), x);
+  assert.ok(css.includes("body.modal-open{overflow:hidden}"));
+  assert.match(m, /!overlay\.contains\(document\.activeElement\)/);
+  assert.match(m, /sheetOpen\.add\(d\.dataset\.resultId\)/);
+  assert.match(m, /data-result-id=/);
 });
 
 test("say-it bubble everywhere, cheatsheet say first expand, hidden-only settings, Test me", () => {
   const m = read("js/main.js"), css = read("styles.css");
-  for (const x of ["function sayBox", "sayBubble", "sheetSay", "expandHint",
+  for (const x of ["function sayBoxText", "sayBubble", "sheetSay", "expandHint",
     "Tap to expand for the full answer", "눌러서 전체 답 보기",
     "data-hide-question", "data-unhide", "hiddenQuestions", "Only hidden questions are listed here",
     "여기에는 숨긴 질문만 나옵니다", "No questions are hidden.", "숨긴 질문이 없습니다.",
@@ -145,7 +161,7 @@ test("say-it bubble everywhere, cheatsheet say first expand, hidden-only setting
     assert.ok(m.includes(x), x);
   }
   // Every reveal path includes the bubble, including evidence in Daily/Test.
-  assert.match(m, /function fullBoxes[\s\S]*sayBox\(q, term\)/);
+  assert.match(m, /function fullBoxes[\s\S]*cardBoxes\(L\(q\), term\)/);
   const dailyFn = m.slice(m.indexOf("function renderDaily"), m.indexOf("function renderTest"));
   const testFn = m.slice(m.indexOf("function renderTest"), m.indexOf("function bindTestChips"));
   assert.match(dailyFn, /fullBoxes\(q\)/);
@@ -183,13 +199,28 @@ test("v0.9 labels and order, no Correct Why duplication", () => {
   for (const gone of ["Correct response", "Why this is correct", "Memory verses",
     "Follow-up critique", "correctBox", "whyBox", "올바른 대답", "이것이 옳은 이유"])
     assert.ok(!m.includes(gone), "removed label: " + gone);
-  const fullFn = m.slice(m.indexOf("function fullBoxes"), m.indexOf("function actions"));
-  assert.ok(fullFn.indexOf("sayBox") < fullFn.indexOf("contextBox"));
-  assert.ok(fullFn.indexOf("contextBox") < fullFn.indexOf("followupBox"));
-  assert.ok(fullFn.indexOf("followupBox") < fullFn.indexOf("verseBox"), "Scripture bottom");
+  const fullFn = m.slice(m.indexOf("function cardBoxes"), m.indexOf("function actions"));
+  assert.ok(fullFn.indexOf("sayBoxText") < fullFn.indexOf("contextBoxItems"));
+  assert.ok(fullFn.indexOf("contextBoxItems") < fullFn.indexOf("followupBoxText"));
+  assert.ok(fullFn.indexOf("followupBoxText") < fullFn.indexOf("verseBoxItems"), "Scripture bottom");
   const learnFn = m.slice(m.indexOf("function renderLearn"), m.indexOf("function renderDaily"));
   const dailyFn = m.slice(m.indexOf("function renderDaily"), m.indexOf("function renderTest"));
   const testFn = m.slice(m.indexOf("function renderTest"), m.indexOf("function bindTestChips"));
   for (const fn of [learnFn, dailyFn, testFn]) assert.match(fn, /fullBoxes\(q|fullBoxes\(current/);
   assert.ok(css.includes(".box-context") && !css.includes(".box-correct") && !css.includes(".box-why"));
+});
+
+test("v1 storage schema migration, daily queue, SW cache safety", () => {
+  const m = read("js/main.js"), sw = read("service-worker.js");
+  for (const x of ['const STATE_KEY = "apologetics-state-v2"',
+    "sanitizeState(saved, validIds)", "apologetics-lang-v1",
+    "apologetics-bookmarks-v1", "apologetics-off-v1", "apologetics-read-v1",
+    "apologetics-local-v1", "advanceDailyState(state.daily, all, new Date(), off)",
+    "shouldShowPurpose(state.purposeLastShown)"])
+    assert.ok(m.includes(x), x);
+  assert.doesNotMatch(m, /dailyAnswer|purposeOpen = true/);
+  assert.match(sw, /apologetics-trainer-v12/);
+  assert.match(sw, /r\.ok/);
+  assert.match(sw, /e\.request\.mode==="navigate"/);
+  assert.match(sw, /Response\.error\(\)/);
 });

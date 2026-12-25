@@ -1,44 +1,113 @@
 export const CONTENT = {
   themes: ["Knowing God","Trusting the Bible","Jesus and Salvation","Christian Life","Islam and Heresy","Reformed Doctrine"],
   guideline: {
-    "purpose": "Train to answer hard questions with gentleness and respect, from a Reformed perspective, pointing to Scripture and Christ. No neutral ground. No winning by pride. Truth with love.",
+    "purpose": "A Reformed Christian answers from Scripture, with a clear mind and a gentle heart. We do not need to win by pressure. We tell the truth, expose false starting points, and point to Christ. In daily life this means prayer, holiness, honest work, love for neighbor, and readiness to give a reason for our hope. Live it: pray, repent quickly, work honestly, love your neighbor, protect the weak, and stay ready to answer with gentleness and respect.",
     "title": "Guideline: how to live and answer",
-    "intro": "A Reformed Christian answers from Scripture, with a clear mind and a gentle heart. We do not need to win by pressure. We tell the truth, expose false starting points, and point to Christ. In daily life this means prayer, holiness, honest work, love for neighbor, and readiness to give a reason for our hope.",
     "steps": [
       {
         "title": "Listen and clarify",
-        "do": "Hear the real concern. Define key words and ask for the exact claim.",
-        "say": "Help me understand what troubles you most. What do you mean by that word?",
-        "avoid": "Do not mock, interrupt, or answer a vague charge as if it were proved.",
-        "verse": "James 1:19 — quick to hear, slow to speak"
+        "sayIt": "Help me understand what troubles you most. What do you mean by that word, and what is your exact claim? I want to answer the real concern, not a guess.",
+        "context": [
+          "Hear the person before you answer the argument. Pain, anger, or confusion may sit under the question.",
+          "Define key words. God, faith, evidence, love, and justice are often used in different ways.",
+          "Do not mock, interrupt, or treat a vague charge as if it were already proved."
+        ],
+        "followupCritique": "You are stalling. Just answer the question.",
+        "followupAnswer": "Clarifying is not stalling. It keeps us honest. If we use the same word in different ways, we will talk past each other. A clear question lets Scripture answer the real issue, and it shows respect for the person asking.",
+        "verses": [
+          {
+            "ref": "James 1:19",
+            "phrase": "quick to hear, slow to speak, slow to anger"
+          },
+          {
+            "ref": "Proverbs 18:13",
+            "phrase": "If one gives an answer before he hears, it is his folly and shame"
+          }
+        ]
       },
       {
-        "title": "No neutral ground and internal critique",
-        "do": "Name starting assumptions. Test the other view by its own rules.",
-        "say": "We both have starting points. Mine is God's Word. Can your view explain logic, morality, dignity, and knowledge?",
-        "avoid": "Do not pretend Scripture must pass a higher judge.",
-        "verse": "Colossians 2:8 — not according to Christ"
+        "title": "No neutral ground",
+        "sayIt": "We both have starting points. Mine is God's Word, and I will not pretend otherwise. Can your view explain logic, morality, human dignity, and knowledge?",
+        "context": [
+          "No one reasons from nowhere. Every view trusts some highest authority.",
+          "Test the other view by its own rules. Does it fail the standard it sets for Christianity?",
+          "Do not pretend Scripture must pass a higher judge. God's Word judges our assumptions."
+        ],
+        "followupCritique": "You are biased, so your answer does not count.",
+        "followupAnswer": "Everyone has a starting point. The question is which starting point can make sense of truth, reason, and right and wrong. I name mine openly: God has spoken in Scripture. A hidden starting point is not neutral ground.",
+        "verses": [
+          {
+            "ref": "Colossians 2:8",
+            "phrase": "not according to Christ"
+          },
+          {
+            "ref": "2 Corinthians 10:5",
+            "phrase": "take every thought captive to obey Christ"
+          }
+        ]
       },
       {
-        "title": "Borrowed capital",
-        "do": "Show what they use but cannot ground without God.",
-        "say": "You use truth and moral duty. Those fit God's image and law.",
-        "avoid": "Do not say unbelievers know nothing. They know, but suppress the source.",
-        "verse": "Romans 1:18 — suppress the truth"
+        "title": "Show borrowed capital",
+        "sayIt": "You use truth, logic, and moral duty, and you are right to use them. Those things fit God's image and law, but matter alone cannot ground them.",
+        "context": [
+          "Borrowed capital means using gifts from God's world while denying the Giver.",
+          "Unbelievers truly know many things. The issue is suppression, not simple ignorance.",
+          "Show the gap gently. Survival or preference cannot create real duty."
+        ],
+        "followupCritique": "I do not need God to be logical or moral.",
+        "followupAnswer": "You can reason and do moral acts, and Christians should say so plainly. The deeper question is why reason is trustworthy and why moral duty truly binds us. Christianity explains both: God made us in His image and gave His law.",
+        "verses": [
+          {
+            "ref": "Romans 1:18",
+            "phrase": "who by their unrighteousness suppress the truth"
+          },
+          {
+            "ref": "Romans 2:15",
+            "phrase": "the work of the law is written on their hearts"
+          }
+        ]
       },
       {
-        "title": "Scripture authority and evidence",
-        "do": "Let God's Word set the frame. Use history, creation, and reason as support inside that frame.",
-        "say": "Scripture is breathed out by God. Facts matter, and facts do not interpret themselves.",
-        "avoid": "Do not make evidence the master over God's Word. Do not concede that only lab tests count as evidence.",
-        "verse": "2 Timothy 3:16 — breathed out by God"
+        "title": "Answer from Scripture",
+        "sayIt": "Scripture is breathed out by God, so God's Word sets the frame. Facts matter, and creation, history, and reason support the truth inside that frame.",
+        "context": [
+          "Let Scripture define God, man, sin, Christ, and salvation. Do not let the culture rename them.",
+          "Use evidence as support, not as master over God's Word.",
+          "Facts do not interpret themselves. Ask which starting point reads them rightly."
+        ],
+        "followupCritique": "That is circular. You trust the Bible because the Bible says so.",
+        "followupAnswer": "Every highest authority must speak for itself. Reason cannot be proved without using reason. Scripture is God's own witness, confirmed by Christ, history, and prophecy, but not ruled by them. The issue is authority, not a lack of evidence.",
+        "verses": [
+          {
+            "ref": "2 Timothy 3:16",
+            "phrase": "All Scripture is breathed out by God"
+          },
+          {
+            "ref": "Psalm 119:160",
+            "phrase": "The sum of your word is truth"
+          }
+        ]
       },
       {
-        "title": "Gospel with gentleness",
-        "do": "Move from argument to sin, judgment, mercy, and Christ. Be calm, clear, firm, and kind.",
-        "say": "The deepest issue is not only an idea. It is our need for Christ. I will tell the truth and treat you with respect.",
-        "avoid": "Do not win a point and leave the person without the gospel. Do not dehumanize or soften truth for approval.",
-        "verse": "1 Peter 3:15 — gentleness and respect"
+        "title": "Point to Christ gently",
+        "sayIt": "The deepest issue is not only an idea. It is our sin and our need for Christ. I will tell the truth, and I will treat you with gentleness and respect.",
+        "context": [
+          "Move from argument to sin, judgment, mercy, and Christ. Do not leave the person with only a debate point.",
+          "Be calm, clear, firm, and kind. Pressure and pride do not honor Christ.",
+          "Live the message: pray, repent quickly, work honestly, love your neighbor, and protect the weak."
+        ],
+        "followupCritique": "You just want to convert me.",
+        "followupAnswer": "I do want you to know Christ, because He is true and He saves sinners. I will not pressure or dehumanize you. I will give a reason for my hope, answer honestly, and point you to the Savior who bore wrath for sinners.",
+        "verses": [
+          {
+            "ref": "1 Peter 3:15",
+            "phrase": "make a defense to anyone who asks you for a reason for the hope that is in you"
+          },
+          {
+            "ref": "Colossians 4:6",
+            "phrase": "Let your speech always be gracious, seasoned with salt"
+          }
+        ]
       }
     ]
   },
