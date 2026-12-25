@@ -1,13 +1,13 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("PWA and relative paths, v1.1.0 cache v13, daily first, settings gear", () => {
+test("PWA and relative paths, v1.1.1 cache v14, daily first, settings gear", () => {
   const h = read("index.html");
   assert.match(h, /apple-mobile-web-app-capable/);
   assert.match(h, /manifest\.webmanifest/);
   assert.doesNotMatch(h, /href="\//);
-  assert.match(h, /v1\.1\.0/);
-  assert.match(read("service-worker.js"), /apologetics-trainer-v13/);
+  assert.match(h, /v1\.1\.1/);
+  assert.match(read("service-worker.js"), /apologetics-trainer-v14/);
   assert.match(read("service-worker.js"), /content-ko\.js/);
   for (const mode of ["learn", "test", "daily", "dialogue", "cheatsheet", "guideline"]) {
     assert.ok(h.includes(`data-mode="${mode}"`), mode);
@@ -219,7 +219,7 @@ test("v1 storage schema migration, daily queue, SW cache safety", () => {
     "shouldShowPurpose(state.purposeLastShown, new Date(), state.readPrefs.popup)"])
     assert.ok(m.includes(x), x);
   assert.doesNotMatch(m, /dailyAnswer|purposeOpen = true/);
-  assert.match(sw, /apologetics-trainer-v13/);
+  assert.match(sw, /apologetics-trainer-v14/);
   assert.match(sw, /r\.ok/);
   assert.match(sw, /e\.request\.mode==="navigate"/);
   assert.match(sw, /Response\.error\(\)/);
@@ -241,4 +241,17 @@ test("v1.1 dialogue typing, readable themes, popup toggle", () => {
   assert.ok(ratio("#fdfcf8", "#1c1917") > 7);
   assert.ok(ratio("#1c1917", "#f5f0e8") > 7);
   assert.ok(ratio("#ffffff", "#000000") > 7);
+});
+
+test("v1.1.1 dialogue right of cheatsheet, gentle slow no replay flash", () => {
+  const h = read("index.html"), m = read("js/main.js"), css = read("styles.css");
+  assert.ok(h.indexOf('data-mode="cheatsheet"') < h.indexOf('data-mode="dialogue"'));
+  assert.ok(h.indexOf('data-mode="dialogue"') < h.indexOf('data-mode="guideline"'));
+  assert.match(css, /\.chatRow\.isNew\{animation:chatIn \.95s/);
+  assert.doesNotMatch(css, /\.chatRow\{[^}]*animation/);
+  assert.match(css, /typingBounce 1\.9s/);
+  assert.match(m, /1500/); assert.match(m, /1750/);
+  assert.match(m, /dialogueLastAnimated/);
+  assert.match(m, /pauseDialogue/);
+  assert.doesNotMatch(m, /scrollIntoView/);
 });

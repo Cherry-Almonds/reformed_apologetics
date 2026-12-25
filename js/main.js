@@ -8,7 +8,7 @@ import { answers, localize, guidelineFor, themeLabel, topicCounts,
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v1.1.0",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v1.1.1",
     learn:"Learn", test:"Test", daily:"Daily", dialogue:"Dialogue", cheatsheet:"Cheatsheet", guideline:"Guideline",
     question:"Question", context:"Context",
     sayIt:"Say it like this", verses:"Scripture",
@@ -41,7 +41,7 @@ const UI = {
     popup:"Guideline popup", popupDaily:"Once a day", popupEvery:"Every launch", popupOff:"Off",
     hostile:"Hostile", apologist:"Apologist", replay:"Replay", nextDialogue:"Next dialogue",
     tapSkip:"Tap the chat to show all.", tones:{curious:"Curious",hostile:"Hostile",academic:"Academic",emotional:"Emotional"} },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v1.1.0",
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v1.1.1",
     learn:"배우기", test:"시험", daily:"오늘의 질문", dialogue:"대화", cheatsheet:"요약표", guideline:"지침",
     question:"질문", context:"맥락",
     sayIt:"이렇게 말하십시오", verses:"성경",
@@ -119,6 +119,8 @@ let dialogueTyping = false;
 let dialogueTimer = null;
 let dialogueRun = 0;
 let dialogueStartedFor = null;
+let dialogueLastAnimated = 0;
+let dialogueTypingAnimatedFor = -1;
 let purposeRenderedFor = null;
 let settingsWasOpen = false;
 let focusAfterRender = null;
@@ -311,7 +313,7 @@ document.addEventListener("keydown", e => {
 });
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   mode = b.dataset.mode; revealed = false;
-  if (mode !== "dialogue") stopDialogue();
+  if (mode !== "dialogue") pauseDialogue();
   render();
 });
 
@@ -510,7 +512,9 @@ function bindTestChips() {
   document.querySelectorAll("[data-test-type]").forEach(b => b.onclick = () => {
     testType = b.dataset.testType; revealed = false;
     const p = testPoolFor(testType, testTheme, all, bookmarks, off);
-    if (p.length) current = nextAnswer(p, current && current.id);
+    if (p.length) current = testType === "all"
+      ? weightedNextAnswer(p, current && current.id)
+      : nextAnswer(p, current && current.id);
     render();
   });
   document.querySelectorAll("[data-test-theme]").forEach(b => b.onclick = () => {
@@ -526,41 +530,48 @@ function stopDialogue() {
   if (dialogueTimer) clearTimeout(dialogueTimer);
   dialogueTimer = null; dialogueTyping = false; dialogueStartedFor = null;
 }
+function pauseDialogue() {
+  // Keep place when leaving the tab; resume gently on return.
+  dialogueRun += 1;
+  if (dialogueTimer) clearTimeout(dialogueTimer);
+  dialogueTimer = null; dialogueTyping = false; dialogueStartedFor = null;
+}
 function startDialogue() {
   stopDialogue();
-  dialogueStep = 0;
   const run = dialogueRun;
-  const key = `${dialogueIndex}:${dialogueTone}:${lang}`;
+  const key = `${dialogueIndex}:${dialogueTone}`;
   dialogueStartedFor = key;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) { dialogueStep = 5; dialogueTyping = false; return; }
+  if (reduced) { dialogueStep = 5; dialogueTyping = false; dialogueLastAnimated = 5; return; }
   const tick = () => {
     if (run !== dialogueRun || mode !== "dialogue") return;
     if (purposeOpen || settingsOpen) { dialogueTimer = setTimeout(tick, 400); return; }
     if (dialogueTyping) {
       dialogueTyping = false; dialogueStep += 1; render();
-      if (dialogueStep < 5) dialogueTimer = setTimeout(tick, 650);
+      if (dialogueStep < 5) dialogueTimer = setTimeout(tick, 1500);
     } else if (dialogueStep < 5) {
       dialogueTyping = true; render();
-      dialogueTimer = setTimeout(tick, dialogueStep === 4 ? 550 : 850);
+      dialogueTimer = setTimeout(tick, dialogueStep === 4 ? 1300 : 1750);
     }
   };
-  dialogueTimer = setTimeout(tick, 250);
+  dialogueTimer = setTimeout(tick, 700);
 }
 function renderDialogue() {
-  const key = `${dialogueIndex}:${dialogueTone}:${lang}`;
+  const key = `${dialogueIndex}:${dialogueTone}`;
   if (dialogueStartedFor !== key) startDialogue();
   const { dialogue, messages } = dialogueMessages(dialogueIndex, dialogueTone, lang);
   const shown = messages.slice(0, dialogueStep);
   const typingWho = dialogueTyping && dialogueStep < messages.length
     ? messages[dialogueStep].who : null;
-  const bubble = m => {
+  const bubble = (m, i) => {
     const label = m.who === "scripture" ? t().verses
       : m.who === "apologist" ? t().apologist : t().hostile;
-    return `<div class="chatRow ${m.who}"><div class="chatBubble">
+    const isNew = i === dialogueStep - 1 && dialogueLastAnimated < dialogueStep;
+    return `<div class="chatRow ${m.who}${isNew ? " isNew" : ""}"><div class="chatBubble">
       <span class="chatName">${esc(label)}</span><p>${esc(m.text)}</p></div></div>`;
   };
-  const typing = typingWho ? `<div class="chatRow ${typingWho}">
+  const typingIsNew = typingWho && dialogueTypingAnimatedFor !== dialogueStep;
+  const typing = typingWho ? `<div class="chatRow ${typingWho}${typingIsNew ? " isNew" : ""}">
     <div class="chatBubble typingBubble" aria-label="Typing">
     <span class="typingDots"><i></i><i></i><i></i></span></div></div>` : "";
   app.innerHTML = `<section class="chatScreen" id="chatScreen" aria-live="polite">
@@ -574,29 +585,32 @@ function renderDialogue() {
       <button id="dialogueTest">${t().testMe}</button>
       <button id="dialogueNext" class="primary">${t().nextDialogue}</button>
     </div>`;
+  dialogueLastAnimated = Math.max(dialogueLastAnimated, dialogueStep);
+  if (typingWho) dialogueTypingAnimatedFor = dialogueStep;
   document.querySelector("#chatScreen").onclick = () => {
     if (dialogueStep < 5 || dialogueTyping) {
-      stopDialogue(); dialogueStep = 5;
+      stopDialogue(); dialogueStep = 5; dialogueLastAnimated = 5;
       dialogueStartedFor = key; render();
     }
   };
   document.querySelector("#dialogueReplay").onclick = () => {
     dialogueTone = randomDialogueTone(Math.random, dialogueTone);
+    dialogueStep = 0; dialogueLastAnimated = 0; dialogueTypingAnimatedFor = -1;
     dialogueStartedFor = null; render(); window.scrollTo(0, 0);
   };
   document.querySelector("#dialogueNext").onclick = () => {
     dialogueIndex = (dialogueIndex + 1) % DIALOGUES.length;
     dialogueTone = randomDialogueTone();
+    dialogueStep = 0; dialogueLastAnimated = 0; dialogueTypingAnimatedFor = -1;
     dialogueStartedFor = null; render(); window.scrollTo(0, 0);
   };
   document.querySelector("#dialogueTest").onclick = () => {
-    stopDialogue();
+    pauseDialogue();
     current = all.find(q => q.id === dialogue.questionId) || current;
+    if (off[current.id]) { delete off[current.id]; persist(); }
     mode = "test"; testType = "all"; revealed = false;
     render(); window.scrollTo(0, 0);
   };
-  const last = app.querySelector(".chatRow:last-of-type");
-  if (last && dialogueStep > 0) last.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 function renderSheet() {
   const counts = topicCounts(all, off);

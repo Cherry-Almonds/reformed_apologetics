@@ -1,6 +1,6 @@
 # Apologetics Trainer
 
-Daily / Learn / Test / Dialogue / Cheatsheet / Guideline for Reformed apologetics practice.
+Daily / Learn / Test / Cheatsheet / Dialogue / Guideline for Reformed apologetics practice.
 One hard question -> one simple structure: Say it like this (2-3 short
 sentences), Context (exactly 3 brief bullets), Answer follow-up, then
 Scripture at the bottom with a brief excerpt from 2 verses.
@@ -126,7 +126,7 @@ modal focus trap/restore and scroll lock, search highlight HTML escaping,
 expanded Cheatsheet results preserved across star/hide, dead CSS/UI code
 removed, and service worker caches only successful same-origin responses.
 
-v1.1.0: dialogue and readable themes. Popup polished into headline, main
+v1.1.1: dialogue and readable themes. Popup polished into headline, main
 text, and Live it box with exact words kept; Settings popup Once a day /
 Every launch / Off. Warm Paper, High Contrast, and Dark themes use
 research-based readable colors with body contrast above 7:1. New Dialogue
@@ -134,3 +134,8 @@ tab: 6 common objections as a texting screen, typing bubbles for both
 sides replaced by plain everyday speech, randomized tone changing content,
 Scripture ending, Replay/Next/Test me, full Korean. Test All weighted to
 common objections, specialized irregular.
+
+v1.1.1: Dialogue tab right of Cheatsheet; gentle slow typing/message
+animation, only newest bubble animates so earlier bubbles do not flash;
+leaving/returning keeps place; Test All switching weighted; Dialogue
+Test me unhides its question if needed.

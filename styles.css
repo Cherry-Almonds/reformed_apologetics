@@ -143,7 +143,8 @@ html[data-read-theme="high-contrast"] .purposeLive{background:#fff;color:#000;bo
 .chatScreen{border:2px solid #44403c;border-radius:20px;padding:14px;background:#f5f0e8;min-height:430px;cursor:pointer}
 .chatHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .chatHead span{color:#44403c;font-weight:700}
-.chatRow{display:flex;margin:10px 0;animation:chatIn .28s ease-out}
+.chatRow{display:flex;margin:10px 0}
+.chatRow.isNew{animation:chatIn .95s ease-out}
 .chatRow.apologist{justify-content:flex-end}
 .chatRow.scripture{justify-content:center}
 .chatBubble{max-width:82%;border-radius:20px;padding:10px 14px;border:2px solid #78716c;background:#fffef9;color:#1c1917;box-shadow:0 2px 8px rgba(28,25,23,.10)}
@@ -154,10 +155,10 @@ html[data-read-theme="high-contrast"] .purposeLive{background:#fff;color:#000;bo
 .chatName{display:block;font-size:.76rem;font-weight:850;letter-spacing:.07em;text-transform:uppercase;color:#57534e}
 .chatRow.apologist .chatName{color:#065f46}.chatRow.scripture .chatName{color:#5b21b6}
 .typingBubble{padding:14px 18px}
-.typingDots{display:flex;gap:5px}.typingDots i{width:8px;height:8px;border-radius:50%;background:#57534e;animation:typingBounce 1s infinite}
+.typingDots{display:flex;gap:5px}.typingDots i{width:8px;height:8px;border-radius:50%;background:#57534e;animation:typingBounce 1.9s ease-in-out infinite}
 .typingDots i:nth-child(2){animation-delay:.15s}.typingDots i:nth-child(3){animation-delay:.3s}
-@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
-@keyframes chatIn{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-2px);opacity:.9}}
+@keyframes chatIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 html[data-read-theme="dark"] .chatScreen{background:#292524;border-color:#d6d3d1}
 html[data-read-theme="dark"] .chatHead span{color:#e7e5e4}
 html[data-read-theme="dark"] .chatBubble{background:#1c1917;color:#f5f0e8;border-color:#d6d3d1}
@@ -166,4 +167,4 @@ html[data-read-theme="dark"] .typingDots i{background:#f5f0e8}
 html[data-read-theme="high-contrast"] .chatScreen{background:#fff;border-color:#000}
 html[data-read-theme="high-contrast"] .chatBubble{background:#fff;color:#000;border-color:#000}
 html[data-read-theme="high-contrast"] .chatName,html[data-read-theme="high-contrast"] .chatHead span{color:#000}
-@media(prefers-reduced-motion:reduce){.chatRow,.typingDots i{animation:none}}
+@media(prefers-reduced-motion:reduce){.chatRow.isNew,.typingDots i{animation:none}}
