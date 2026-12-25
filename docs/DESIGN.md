@@ -1,6 +1,6 @@
 # Design
 
-Daily, Learn, Test, Cheatsheet, Guideline. One hard question -> Question,
+Daily, Learn, Test, Dialogue, Cheatsheet, Guideline. One hard question -> Question,
 Say it like this (2-3 short sentences), Context (exactly 3 brief bullets),
 Answer follow-up, Scripture at the bottom with a brief excerpt from
 2 verses. Presuppositional first, evidential support. Simple language
@@ -58,3 +58,12 @@ with brief excerpt from exactly 2 verses; approved sin render text.
 v1.0.0: exact purpose popup once per local day; Guideline shared card
 renderer; Daily queue state; versioned/sanitized storage migration; modal
 focus trap/restore; safe search highlight; dead code removed; SW v12.
+
+v1.1.0: Dialogue texting screen, 6 common objections, typing bubbles both
+sides, plain everyday speech reworded from Learn/Test, randomized tone
+changes hostile wording, Scripture ends, Replay/Next/Test me, Korean.
+Readable Warm Paper/High Contrast/Dark themes, body contrast >7:1.
+Popup headline/main/Live it exact words, frequency toggle in Settings.
+Test All weighted common often, specialized irregular. Learning features
+used: worked example Dialogue, active recall reveal, Daily spacing,
+interleaved/weighted Test All, Context feedback. No scores/streaks.

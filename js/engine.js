@@ -1,5 +1,6 @@
 import { CONTENT } from "./content.js";
 import { KO } from "./content-ko.js";
+import { DIALOGUES, DIALOGUES_KO, DIALOGUE_TONES } from "./dialogues.js";
 
 export function answers(content = CONTENT) { return content.questions; }
 export function answerById(id, content = CONTENT) {
@@ -159,6 +160,27 @@ export function nextAnswer(list, currentId = null, rng = Math.random) {
   }
   return next;
 }
+// Test All weighting: common objections often, specialized irregularly.
+export const TEST_WEIGHTS = {
+  evidence: 6, evil: 6, morality: 6, bible: 6, science: 6, hell: 6,
+  resurrection: 5, hypocrisy: 5, sexuality: 3, slavery: 3, prayer: 3,
+  miracles: 3, abortion: 3, meaning: 3, otherreligions: 3, assurance: 3,
+  trinity: 2, election: 2, consciousness: 2, freewill: 2
+};
+export function testWeight(q) {
+  if (TEST_WEIGHTS[q.id]) return TEST_WEIGHTS[q.id];
+  if (q.theme === "Islam and Heresy" || q.theme === "Reformed Doctrine") return 1;
+  return 2;
+}
+export function weightedNextAnswer(list, currentId = null, rng = Math.random) {
+  if (!list.length) return null;
+  if (list.length === 1) return list[0];
+  const pool = list.filter(q => q.id !== currentId);
+  const total = pool.reduce((sum, q) => sum + testWeight(q), 0);
+  let roll = Math.min(total - 1e-9, Math.max(0, rng() * total));
+  for (const q of pool) { roll -= testWeight(q); if (roll < 0) return q; }
+  return pool[pool.length - 1];
+}
 export function testPoolFor(type, theme, list, bookmarks = {}, off = {}) {
   const enabled = enabledAnswers(list, off);
   if (type === "theme") return enabled.filter(q => q.theme === theme);
@@ -182,8 +204,35 @@ export function localDateKey(date = new Date()) {
   const pad = n => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
-export function shouldShowPurpose(lastShown, date = new Date()) {
+export function shouldShowPurpose(lastShown, date = new Date(), frequency = "daily") {
+  if (frequency === "off") return false;
+  if (frequency === "every") return true;
   return lastShown !== localDateKey(date);
+}
+export { DIALOGUES, DIALOGUE_TONES };
+export function dialogueAt(index, lang = "en") {
+  const d = DIALOGUES[((index % DIALOGUES.length) + DIALOGUES.length) % DIALOGUES.length];
+  if (lang !== "ko") return d;
+  const k = DIALOGUES_KO[d.id] || {};
+  return { ...d, title: k.title || d.title, tones: k.tones || d.tones,
+    apologist: k.apologist || d.apologist,
+    apologist2: k.apologist2 || d.apologist2,
+    scripture: { ref: d.scripture.ref, phrase: k.phrase || d.scripture.phrase } };
+}
+export function dialogueMessages(index, tone, lang = "en") {
+  const d = dialogueAt(index, lang);
+  const lines = d.tones[tone] || d.tones.curious;
+  return { dialogue: d, messages: [
+    { who: "hostile", text: lines[0] },
+    { who: "apologist", text: d.apologist },
+    { who: "hostile", text: lines[1] },
+    { who: "apologist", text: d.apologist2 },
+    { who: "scripture", text: `${d.scripture.ref} — “${d.scripture.phrase}”` }
+  ] };
+}
+export function randomDialogueTone(rng = Math.random, avoid = null) {
+  const pool = DIALOGUE_TONES.filter(tone => tone !== avoid);
+  return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(rng() * pool.length)))];
 }
 function dayNumber(dateKey) {
   const [y, m, d] = String(dateKey).split("-").map(Number);
@@ -281,7 +330,8 @@ export function sanitizeReadPrefs(value) {
   return {
     size: ["normal", "large", "extra-large"].includes(v.size) ? v.size : "normal",
     theme: ["warm", "high-contrast", "dark"].includes(v.theme) ? v.theme : "warm",
-    spacing: ["compact", "normal", "relaxed"].includes(v.spacing) ? v.spacing : "normal"
+    spacing: ["compact", "normal", "relaxed"].includes(v.spacing) ? v.spacing : "normal",
+    popup: ["daily", "every", "off"].includes(v.popup) ? v.popup : "daily"
   };
 }
 export function sanitizeState(raw, validIds) {

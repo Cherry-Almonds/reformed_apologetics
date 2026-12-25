@@ -1,6 +1,6 @@
 # Apologetics Trainer
 
-Daily / Learn / Test / Cheatsheet / Guideline for Reformed apologetics practice.
+Daily / Learn / Test / Dialogue / Cheatsheet / Guideline for Reformed apologetics practice.
 One hard question -> one simple structure: Say it like this (2-3 short
 sentences), Context (exactly 3 brief bullets), Answer follow-up, then
 Scripture at the bottom with a brief excerpt from 2 verses.
@@ -13,13 +13,22 @@ EN / 한국어 toggle with full Korean content; verse references stay in English
   no repeats until every enabled question has appeared, then reshuffle.
   Hiding or adding a question does not reshuffle the cycle. Hidden answer,
   Reveal button like Test, star bookmark, no Next / Test me.
-- Guideline purpose popup shows once per local day, then Go to Daily.
+- Guideline purpose popup shows once per local day by default, then Go to Daily. Settings can set Every launch or Off.
 - Learn: topic cards with name and enabled/total count only, plus All
   Questions. Boxed Question, Say it like this, Context, Answer follow-up,
   Scripture.
 - Test: three types (All, By theme, Bookmarked) with enabled counts on
-  every category. Say the answer out loud, then reveal Say it like this,
-  Context, Answer follow-up, and Scripture.
+  every category. All is weighted: common objections often, advanced or
+  specialized irregularly; topic/bookmarked stay direct. Say the answer
+  out loud, then reveal Say it like this, Context, Answer follow-up, and
+  Scripture.
+- Dialogue: texting screen for 6 common objections (evidence, evil,
+  morality, Bible trust, science, hell). Typing bubbles appear for both
+  sides, then are replaced by plain everyday speech, hostile follow-up,
+  apologist reply, Scripture at the end. Tone is randomized (curious,
+  hostile, academic, emotional) and changes the other person's words.
+  Replay, Next dialogue, Test me. Reworded, not verbatim Learn/Test.
+  Tap chat to show all; reduced motion shows all.
 - Cheatsheet: Ask/Search merged. Type a question or keywords; best answer
   first. Each result shows a substantial Say it like this bubble first;
   expand for Context, Answer follow-up, and Scripture. Topic tabs plus
@@ -28,7 +37,7 @@ EN / 한국어 toggle with full Korean content; verse references stay in English
   Say it like this, Context (3 bullets), Answer follow-up, Scripture at the
   bottom, with Back/Next and dots.
 - ☆ bookmarks next to the question. No On toggle next to questions.
-- Settings (⚙) overlay: Korean toggle, Easier Read, and only the hidden
+- Settings (⚙) overlay: Korean toggle, Easier Read (Warm Paper / High contrast / Dark readable themes, text size, line spacing, popup frequency), and only the hidden
   questions listed for unhiding (empty state when none), plus reset
   unhide and reset bookmarks, each with a confirmation. Hide deliberately
   from a question or Cheatsheet result; there is no accidental On toggle.
@@ -116,3 +125,12 @@ reshuffle, versioned localStorage state with migration and sanitizing,
 modal focus trap/restore and scroll lock, search highlight HTML escaping,
 expanded Cheatsheet results preserved across star/hide, dead CSS/UI code
 removed, and service worker caches only successful same-origin responses.
+
+v1.1.0: dialogue and readable themes. Popup polished into headline, main
+text, and Live it box with exact words kept; Settings popup Once a day /
+Every launch / Off. Warm Paper, High Contrast, and Dark themes use
+research-based readable colors with body contrast above 7:1. New Dialogue
+tab: 6 common objections as a texting screen, typing bubbles for both
+sides replaced by plain everyday speech, randomized tone changing content,
+Scripture ending, Replay/Next/Test me, full Korean. Test All weighted to
+common objections, specialized irregular.

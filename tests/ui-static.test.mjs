@@ -1,15 +1,15 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("PWA and relative paths, v1.0.0 cache v12, daily first, settings gear", () => {
+test("PWA and relative paths, v1.1.0 cache v13, daily first, settings gear", () => {
   const h = read("index.html");
   assert.match(h, /apple-mobile-web-app-capable/);
   assert.match(h, /manifest\.webmanifest/);
   assert.doesNotMatch(h, /href="\//);
-  assert.match(h, /v1\.0\.0/);
-  assert.match(read("service-worker.js"), /apologetics-trainer-v12/);
+  assert.match(h, /v1\.1\.0/);
+  assert.match(read("service-worker.js"), /apologetics-trainer-v13/);
   assert.match(read("service-worker.js"), /content-ko\.js/);
-  for (const mode of ["learn", "test", "daily", "cheatsheet", "guideline"]) {
+  for (const mode of ["learn", "test", "daily", "dialogue", "cheatsheet", "guideline"]) {
     assert.ok(h.includes(`data-mode="${mode}"`), mode);
   }
   assert.match(h, /id="settingsBtn"[^>]*>⚙ Settings</);
@@ -118,7 +118,7 @@ test("settings reset confirmation, daily reveal no next, counts, no on toggle", 
 
 test("startup purpose popup, settings overlay, easier read, cheatsheet topic tabs", () => {
   const m = read("js/main.js"), h = read("index.html"), css = read("styles.css");
-  for (const x of ["purposeOverlay", "shouldShowPurpose(state.purposeLastShown)",
+  for (const x of ["purposeOverlay", "shouldShowPurpose(state.purposeLastShown, new Date(), state.readPrefs.popup)",
     "state.purposeLastShown = localDateKey()", "renderPurpose", "dismissPurpose",
     'mode = "daily"', "Go to Daily.", "오늘의 질문으로 가기", "guidelineFor(lang)",
     "overlayBackdrop", "settingsCard", "settingsScroll", "settingsClose",
@@ -216,11 +216,29 @@ test("v1 storage schema migration, daily queue, SW cache safety", () => {
     "sanitizeState(saved, validIds)", "apologetics-lang-v1",
     "apologetics-bookmarks-v1", "apologetics-off-v1", "apologetics-read-v1",
     "apologetics-local-v1", "advanceDailyState(state.daily, all, new Date(), off)",
-    "shouldShowPurpose(state.purposeLastShown)"])
+    "shouldShowPurpose(state.purposeLastShown, new Date(), state.readPrefs.popup)"])
     assert.ok(m.includes(x), x);
   assert.doesNotMatch(m, /dailyAnswer|purposeOpen = true/);
-  assert.match(sw, /apologetics-trainer-v12/);
+  assert.match(sw, /apologetics-trainer-v13/);
   assert.match(sw, /r\.ok/);
   assert.match(sw, /e\.request\.mode==="navigate"/);
   assert.match(sw, /Response\.error\(\)/);
+});
+
+test("v1.1 dialogue typing, readable themes, popup toggle", () => {
+  const m = read("js/main.js"), css = read("styles.css"), sw = read("service-worker.js");
+  for (const x of ["renderDialogue", "typingBubble", "typingDots", "dialogueReplay",
+    "dialogueNext", "dialogueTest", "prefers-reduced-motion", "randomDialogueTone",
+    "weightedNextAnswer", 'readOption("popup"', "purposeHeadline", "purposeLive"])
+    assert.ok((m + css).includes(x), x);
+  assert.match(css, /#fdfcf8/); assert.match(css, /#1c1917/); assert.match(css, /#f5f0e8/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(sw, /dialogues\.js/);
+  const lum = hex => { const c = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255)
+    .map(v => v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4);
+    return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+  const ratio = (a,b) => (Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+  assert.ok(ratio("#fdfcf8", "#1c1917") > 7);
+  assert.ok(ratio("#1c1917", "#f5f0e8") > 7);
+  assert.ok(ratio("#ffffff", "#000000") > 7);
 });

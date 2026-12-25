@@ -5,7 +5,8 @@ import { answers, answerById, localize, guidelineFor, searchAnswers,
   askAnswers, askSuggestions, nextAnswer, testPoolFor,
   advanceDailyState, enabledAnswers, topicCounts, closestTopics,
   localDateKey, shouldShowPurpose, sanitizeState, sanitizeReadPrefs,
-  escapeHtml, highlightText } from "../js/engine.js";
+  escapeHtml, highlightText, DIALOGUES, DIALOGUE_TONES,
+  dialogueMessages, randomDialogueTone, testWeight, weightedNextAnswer } from "../js/engine.js";
 
 const sentences = s => s.split(/(?<=[.!?])\s+/).filter(Boolean);
 test("36 simple answers, Say it like this always 2-3 sentences", () => {
@@ -204,13 +205,13 @@ test("storage sanitizing and migration safety", () => {
   assert.equal(clean.lang, "en");
   assert.deepEqual(clean.bookmarks, { evil: true });
   assert.deepEqual(clean.off, {});
-  assert.deepEqual(clean.readPrefs, { size: "normal", theme: "dark", spacing: "relaxed" });
+  assert.deepEqual(clean.readPrefs, { size: "normal", theme: "dark", spacing: "relaxed", popup: "daily" });
   assert.equal(clean.purposeLastShown, null);
   assert.deepEqual(clean.daily.queue, ["hell", "morality"]);
   assert.equal(clean.daily.cycle, 0);
   assert.deepEqual(sanitizeState("junk", ids).bookmarks, {});
   assert.deepEqual(sanitizeReadPrefs(null),
-    { size: "normal", theme: "warm", spacing: "normal" });
+    { size: "normal", theme: "warm", spacing: "normal", popup: "daily" });
 });
 test("search highlight escapes HTML without corrupting entities", () => {
   assert.equal(highlightText("fish & chips", "amp"), "fish &amp; chips");
@@ -341,4 +342,40 @@ test("v0.9 simple structure order fields, sin exact, no catechism jargon", () =>
   for (const jargon of ["WSC","Westminster","Heidelberg","Belgic","Catechism","Confession",
     "웨스트민스터","하이델베르크","벨직","소요리문답","신앙고백"])
     assert.ok(!allText.includes(jargon), "plain substitute, no jargon: " + jargon);
+});
+
+test("dialogue 6 common objections, tones change words, Korean, scripture ends", () => {
+  assert.deepEqual(DIALOGUES.map(d => d.id),
+    ["evidence", "evil", "morality", "bible", "science", "hell"]);
+  for (const [i, d] of DIALOGUES.entries()) {
+    const seen = new Set();
+    for (const tone of DIALOGUE_TONES) {
+      const { messages } = dialogueMessages(i, tone, "en");
+      assert.equal(messages.length, 5);
+      assert.deepEqual(messages.map(m => m.who),
+        ["hostile", "apologist", "hostile", "apologist", "scripture"]);
+      seen.add(messages[0].text + messages[2].text);
+      assert.ok(messages[4].text.includes(d.scripture.ref));
+      for (const m of messages.slice(0, 4)) assert.ok(m.text.length < 260, d.id + tone);
+    }
+    assert.equal(seen.size, 4, d.id + " tone affects content");
+    const ko = dialogueMessages(i, "hostile", "ko");
+    assert.ok(/[가-힣]/.test(ko.messages.map(m => m.text).join(" ")), d.id + " Korean");
+    assert.ok(ko.messages[4].text.includes(d.scripture.ref));
+    const q = answers().find(x => x.id === d.questionId);
+    assert.ok(q && !q.sayIt.includes(d.apologist), d.id + " reworded not verbatim");
+  }
+  assert.notEqual(randomDialogueTone(() => 0, "curious"), "curious");
+});
+test("test all weighted common often, specialized irregular", () => {
+  const byId = Object.fromEntries(answers().map(q => [q.id, q]));
+  for (const id of ["evidence", "evil", "morality", "bible", "science", "hell"])
+    assert.ok(testWeight(byId[id]) >= 6, id);
+  for (const id of ["islam-trinity", "faith-parts", "law-gospel"])
+    assert.equal(testWeight(byId[id]), 1, id);
+  assert.equal(weightedNextAnswer([byId.evidence, byId["faith-parts"]], null, () => 0).id, "evidence");
+  assert.equal(weightedNextAnswer([byId.evidence, byId["faith-parts"]], "evidence", () => 0).id, "faith-parts");
+  const d = new Date(2026, 11, 24);
+  assert.equal(shouldShowPurpose("2026-12-24", d, "every"), true);
+  assert.equal(shouldShowPurpose(null, d, "off"), false);
 });

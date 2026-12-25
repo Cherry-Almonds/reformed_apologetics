@@ -1,14 +1,15 @@
 import { CONTENT } from "./content.js";
 import { answers, localize, guidelineFor, themeLabel, topicCounts,
   enabledAnswers, searchAnswers, askAnswers, closestTopics,
-  nextAnswer, testPoolFor, advanceDailyState, sanitizeState,
+  nextAnswer, weightedNextAnswer, testPoolFor, advanceDailyState, sanitizeState,
+  DIALOGUES, dialogueMessages, randomDialogueTone,
   localDateKey, shouldShowPurpose, escapeHtml as esc,
   highlightText as mark } from "./engine.js";
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v1.0.0",
-    learn:"Learn", test:"Test", daily:"Daily", cheatsheet:"Cheatsheet", guideline:"Guideline",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v1.1.0",
+    learn:"Learn", test:"Test", daily:"Daily", dialogue:"Dialogue", cheatsheet:"Cheatsheet", guideline:"Guideline",
     question:"Question", context:"Context",
     sayIt:"Say it like this", verses:"Scripture",
     followup:"Answer follow-up",
@@ -36,9 +37,12 @@ const UI = {
     easierRead:"Easier Read", textSize:"Text size", colorTheme:"Color",
     lineSpacing:"Line spacing", normal:"Normal", large:"Large", extraLarge:"Extra large",
     warm:"Warm", highContrast:"High contrast", dark:"Dark",
-    compact:"Compact", relaxed:"Relaxed" },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v1.0.0",
-    learn:"배우기", test:"시험", daily:"오늘의 질문", cheatsheet:"요약표", guideline:"지침",
+    compact:"Compact", relaxed:"Relaxed",
+    popup:"Guideline popup", popupDaily:"Once a day", popupEvery:"Every launch", popupOff:"Off",
+    hostile:"Hostile", apologist:"Apologist", replay:"Replay", nextDialogue:"Next dialogue",
+    tapSkip:"Tap the chat to show all.", tones:{curious:"Curious",hostile:"Hostile",academic:"Academic",emotional:"Emotional"} },
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v1.1.0",
+    learn:"배우기", test:"시험", daily:"오늘의 질문", dialogue:"대화", cheatsheet:"요약표", guideline:"지침",
     question:"질문", context:"맥락",
     sayIt:"이렇게 말하십시오", verses:"성경",
     followup:"후속 질문에 답하기",
@@ -66,7 +70,10 @@ const UI = {
     easierRead:"읽기 쉽게", textSize:"글자 크기", colorTheme:"색상",
     lineSpacing:"줄 간격", normal:"보통", large:"크게", extraLarge:"아주 크게",
     warm:"따뜻하게", highContrast:"고대비", dark:"어둡게",
-    compact:"촘촘하게", relaxed:"넓게" }
+    compact:"촘촘하게", relaxed:"넓게",
+    popup:"지침 팝업", popupDaily:"하루에 한 번", popupEvery:"열 때마다", popupOff:"끄기",
+    hostile:"반대자", apologist:"변증자", replay:"다시 보기", nextDialogue:"다음 대화",
+    tapSkip:"대화를 눌러 모두 보기.", tones:{curious:"궁금함",hostile:"적대적",academic:"학문적",emotional:"감정적"} }
 };
 
 const STATE_KEY = "apologetics-state-v2";
@@ -92,7 +99,7 @@ let bookmarks = state.bookmarks;
 let off = state.off;
 let mode = "daily";
 let settingsOpen = false;
-let purposeOpen = shouldShowPurpose(state.purposeLastShown);
+let purposeOpen = shouldShowPurpose(state.purposeLastShown, new Date(), state.readPrefs.popup);
 if (purposeOpen) state.purposeLastShown = localDateKey();
 let readPrefs = state.readPrefs;
 let confirmReset = null; // null | hidden | bookmarks
@@ -105,6 +112,13 @@ let sheetOpen = new Set();
 let testType = "all";           // all | theme | bookmarked
 let testTheme = CONTENT.themes[0];
 let guideStep = 0;
+let dialogueIndex = 0;
+let dialogueTone = randomDialogueTone();
+let dialogueStep = 0;       // messages shown
+let dialogueTyping = false;
+let dialogueTimer = null;
+let dialogueRun = 0;
+let dialogueStartedFor = null;
 let purposeRenderedFor = null;
 let settingsWasOpen = false;
 let focusAfterRender = null;
@@ -132,9 +146,18 @@ function renderPurpose() {
   if (purposeRenderedFor === lang) return; // do not rebuild / steal focus
   purposeRenderedFor = lang;
   const g = guidelineFor(lang);
+  const liveAt = g.purpose.search(/Live it:|삶으로 실천하십시오\./);
+  const mainText = liveAt > 0 ? g.purpose.slice(0, liveAt).trim() : g.purpose;
+  const liveText = liveAt > 0 ? g.purpose.slice(liveAt).trim() : "";
+  const firstEnd = mainText.indexOf(". ") + 1;
+  const headline = firstEnd > 1 ? mainText.slice(0, firstEnd) : mainText;
+  const rest = firstEnd > 1 ? mainText.slice(firstEnd).trim() : "";
   overlay.innerHTML = `<div class="overlayBackdrop" data-purpose-dismiss>
     <section class="purposeCard" role="dialog" aria-modal="true" aria-label="${esc(t().purposeTitle)}">
-      <h2>${esc(t().purposeTitle)}</h2><p class="purposeText">${esc(g.purpose)}</p>
+      <h2>${esc(t().purposeTitle)}</h2>
+      <p class="purposeHeadline">${esc(headline)}</p>
+      ${rest ? `<p class="purposeText">${esc(rest)}</p>` : ""}
+      ${liveText ? `<p class="purposeLive">${esc(liveText)}</p>` : ""}
       <button id="purposeDismiss" class="primary">${esc(t().purposeDismiss)}</button>
     </section></div>`;
   overlay.querySelector("[data-purpose-dismiss]").onclick = dismissPurpose;
@@ -213,6 +236,8 @@ function renderSettings() {
       ${readOption("theme", "warm", t().warm)}${readOption("theme", "high-contrast", t().highContrast)}${readOption("theme", "dark", t().dark)}</div></div>
     <div class="readGroup"><span>${t().lineSpacing}</span><div class="chips">
       ${readOption("spacing", "compact", t().compact)}${readOption("spacing", "normal", t().normal)}${readOption("spacing", "relaxed", t().relaxed)}</div></div>
+    <div class="readGroup"><span>${t().popup}</span><div class="chips">
+      ${readOption("popup", "daily", t().popupDaily)}${readOption("popup", "every", t().popupEvery)}${readOption("popup", "off", t().popupOff)}</div></div>
     <h3 class="manageTheme">${t().manage}</h3><p class="hint">${t().manageHint}</p>
     ${groups}
     <div class="actions"><button id="resetHidden">${t().resetHidden}</button>
@@ -227,7 +252,7 @@ function renderSettings() {
     lang = lang === "en" ? "ko" : "en";
     persist(); render();
   };
-  for (const group of ["size", "theme", "spacing"]) {
+  for (const group of ["size", "theme", "spacing", "popup"]) {
     panel.querySelectorAll(`[data-read-${group}]`).forEach(b => b.onclick = () => {
       readPrefs[group] = b.dataset["read" + group[0].toUpperCase() + group.slice(1)];
       persist(); render();
@@ -285,7 +310,9 @@ document.addEventListener("keydown", e => {
   }
 });
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
-  mode = b.dataset.mode; revealed = false; render();
+  mode = b.dataset.mode; revealed = false;
+  if (mode !== "dialogue") stopDialogue();
+  render();
 });
 
 function box(kind, label, inner) {
@@ -373,7 +400,9 @@ function bindActions(list) {
   const next = document.querySelector("#next");
   if (next) next.onclick = () => {
     const p = list && list.length ? list : enabledAnswers(all, off);
-    if (p.length) current = nextAnswer(p, current && current.id);
+    if (p.length) current = mode === "test" && testType === "all"
+      ? weightedNextAnswer(p, current && current.id)
+      : nextAnswer(p, current && current.id);
     revealed = false; render(); window.scrollTo(0, 0);
   };
 }
@@ -387,6 +416,7 @@ function render() {
   else if (mode === "guideline") renderGuideline();
   else if (mode === "daily") renderDaily();
   else if (mode === "test") renderTest();
+  else if (mode === "dialogue") renderDialogue();
   else renderLearn();
   const target = focusAfterRender || activeKey;
   focusAfterRender = null;
@@ -463,7 +493,7 @@ function renderTest() {
     app.innerHTML = head + emptyBox(msg);
     bindTestChips(); return;
   }
-  if (!p.includes(current)) current = nextAnswer(p);
+  if (!p.includes(current)) current = testType === "all" ? weightedNextAnswer(p) : nextAnswer(p);
   const q = current;
   let body = head + questionBox(q) + `<p class="hint">${t().recall}</p>`;
   if (!revealed) {
@@ -491,6 +521,83 @@ function bindTestChips() {
   });
 }
 
+function stopDialogue() {
+  dialogueRun += 1;
+  if (dialogueTimer) clearTimeout(dialogueTimer);
+  dialogueTimer = null; dialogueTyping = false; dialogueStartedFor = null;
+}
+function startDialogue() {
+  stopDialogue();
+  dialogueStep = 0;
+  const run = dialogueRun;
+  const key = `${dialogueIndex}:${dialogueTone}:${lang}`;
+  dialogueStartedFor = key;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) { dialogueStep = 5; dialogueTyping = false; return; }
+  const tick = () => {
+    if (run !== dialogueRun || mode !== "dialogue") return;
+    if (purposeOpen || settingsOpen) { dialogueTimer = setTimeout(tick, 400); return; }
+    if (dialogueTyping) {
+      dialogueTyping = false; dialogueStep += 1; render();
+      if (dialogueStep < 5) dialogueTimer = setTimeout(tick, 650);
+    } else if (dialogueStep < 5) {
+      dialogueTyping = true; render();
+      dialogueTimer = setTimeout(tick, dialogueStep === 4 ? 550 : 850);
+    }
+  };
+  dialogueTimer = setTimeout(tick, 250);
+}
+function renderDialogue() {
+  const key = `${dialogueIndex}:${dialogueTone}:${lang}`;
+  if (dialogueStartedFor !== key) startDialogue();
+  const { dialogue, messages } = dialogueMessages(dialogueIndex, dialogueTone, lang);
+  const shown = messages.slice(0, dialogueStep);
+  const typingWho = dialogueTyping && dialogueStep < messages.length
+    ? messages[dialogueStep].who : null;
+  const bubble = m => {
+    const label = m.who === "scripture" ? t().verses
+      : m.who === "apologist" ? t().apologist : t().hostile;
+    return `<div class="chatRow ${m.who}"><div class="chatBubble">
+      <span class="chatName">${esc(label)}</span><p>${esc(m.text)}</p></div></div>`;
+  };
+  const typing = typingWho ? `<div class="chatRow ${typingWho}">
+    <div class="chatBubble typingBubble" aria-label="Typing">
+    <span class="typingDots"><i></i><i></i><i></i></span></div></div>` : "";
+  app.innerHTML = `<section class="chatScreen" id="chatScreen" aria-live="polite">
+    <div class="chatHead"><strong>${esc(dialogue.title)}</strong>
+    <span>${esc(t().tones[dialogueTone])} • ${dialogueIndex + 1} ${t().of} ${DIALOGUES.length}</span></div>
+    <p class="hint">${t().tapSkip}</p>
+    ${shown.map(bubble).join("")}${typing}
+    </section>
+    <div class="actions">
+      <button id="dialogueReplay">${t().replay}</button>
+      <button id="dialogueTest">${t().testMe}</button>
+      <button id="dialogueNext" class="primary">${t().nextDialogue}</button>
+    </div>`;
+  document.querySelector("#chatScreen").onclick = () => {
+    if (dialogueStep < 5 || dialogueTyping) {
+      stopDialogue(); dialogueStep = 5;
+      dialogueStartedFor = key; render();
+    }
+  };
+  document.querySelector("#dialogueReplay").onclick = () => {
+    dialogueTone = randomDialogueTone(Math.random, dialogueTone);
+    dialogueStartedFor = null; render(); window.scrollTo(0, 0);
+  };
+  document.querySelector("#dialogueNext").onclick = () => {
+    dialogueIndex = (dialogueIndex + 1) % DIALOGUES.length;
+    dialogueTone = randomDialogueTone();
+    dialogueStartedFor = null; render(); window.scrollTo(0, 0);
+  };
+  document.querySelector("#dialogueTest").onclick = () => {
+    stopDialogue();
+    current = all.find(q => q.id === dialogue.questionId) || current;
+    mode = "test"; testType = "all"; revealed = false;
+    render(); window.scrollTo(0, 0);
+  };
+  const last = app.querySelector(".chatRow:last-of-type");
+  if (last && dialogueStep > 0) last.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 function renderSheet() {
   const counts = topicCounts(all, off);
   const filters = [["all", `${t().all} (${all.length})`],
