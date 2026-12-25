@@ -1,18 +1,21 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("PWA and relative paths, v0.5.0 cache v7, five modes, Korean toggle", () => {
+test("PWA and relative paths, v0.6.0 cache v8, daily first, settings gear", () => {
   const h = read("index.html");
   assert.match(h, /apple-mobile-web-app-capable/);
   assert.match(h, /manifest\.webmanifest/);
   assert.doesNotMatch(h, /href="\//);
-  assert.match(h, /v0\.5\.0/);
-  assert.match(read("service-worker.js"), /apologetics-trainer-v7/);
+  assert.match(h, /v0\.6\.0/);
+  assert.match(read("service-worker.js"), /apologetics-trainer-v8/);
   assert.match(read("service-worker.js"), /content-ko\.js/);
   for (const mode of ["learn", "test", "daily", "cheatsheet", "guideline"]) {
     assert.ok(h.includes(`data-mode="${mode}"`), mode);
   }
-  assert.match(h, /id="langToggle"[^>]*>한국어</);
+  assert.match(h, /id="settingsBtn"[^>]*>⚙ Settings</);
+  assert.match(h, /id="settingsPanel"/);
+  assert.ok(h.indexOf('data-mode="daily"') < h.indexOf('data-mode="learn"'), "daily first left");
+  assert.ok(h.indexOf('data-mode="learn"') < h.indexOf('data-mode="test"'));
   assert.doesNotMatch(h, /Shared Principles|Opponent pack|Progress by theme|Export my notes/);
 });
 test("simplified: star, try again, next only; removed options gone", () => {
@@ -66,10 +69,11 @@ test("guideline one clickable box transitions through 5 steps", () => {
     assert.ok(css.includes(cls), cls);
   }
 });
-test("merged ask/search, daily, manage toggle, learn topics, accessibility", () => {
+test("merged ask/search, settings manage, learn topics, accessibility", () => {
   const m = read("js/main.js"), h = read("index.html"), css = read("styles.css");
   for (const s of ["askAnswers", "closestTopics", "Best match", "data-sheet-filter",
-    "dailyAnswer", "Daily question", "오늘의 질문", "data-toggle", "apologetics-off-v1",
+    "dailyAnswer", "Daily question", "오늘의 질문", "data-hide", "apologetics-off-v1",
+    "renderSettings", "settingsPanel", "Manage questions", "질문 관리",
     "data-learn-topic", "topicCounts", "All Questions",
     "aria-pressed", "aria-label", "올바른 대답", "이것이 옳은 이유", "apologetics-lang-v1"]) {
     assert.ok((m + h).includes(s), s);
@@ -78,4 +82,29 @@ test("merged ask/search, daily, manage toggle, learn topics, accessibility", () 
   assert.ok(!m.includes("Key moves"), "key moves box removed");
   assert.ok(css.includes("max-width:760px"), "collected centered column");
   assert.ok(css.includes("topicCard") && css.includes("focus-visible"));
+});
+
+test("settings reset confirmation, daily reveal no next, counts, no on toggle", () => {
+  const m = read("js/main.js"), h = read("index.html"), css = read("styles.css");
+  for (const s of ["resetHidden", "resetBookmarks", "confirmReset",
+    "Show all hidden questions again?", "Remove all bookmarks?",
+    "숨긴 질문을 모두 다시 보이게 하겠습니까?", "북마크를 모두 지우겠습니까?",
+    "confirmResetBtn", "cancelResetBtn", "data-hide", "langToggle"]) {
+    assert.ok(m.includes(s), s);
+  }
+  assert.ok(!m.includes("data-toggle") && !m.includes("toggleBtn"), "no on toggle next to questions");
+  assert.ok(!m.includes("On/Off") && !m.includes('on:"On"'), "no On label");
+  assert.ok(!m.includes("topicInfo") && !m.includes("allQuestionsInfo"), "descriptions removed");
+  const dailyFn = m.slice(m.indexOf("function renderDaily"), m.indexOf("function renderTest"));
+  assert.match(dailyFn, /id="reveal"/);
+  assert.match(dailyFn, /correctBox\(q\) \+ whyBox\(q\) \+ verseBox\(q\) \+ followupBox\(q\)/);
+  assert.doesNotMatch(dailyFn, /actions\(\)|tryAgain|id="next"|bindActions/);
+  assert.match(m, /let mode = "daily"/);
+  // test category counts, enabled only
+  assert.match(m, /\$\{t\(\)\.all\} \(\$\{enabled\.length\}\)/);
+  assert.match(m, /counts\.find\(c => c\.theme === th\)\.enabled/);
+  assert.match(m, /bookmarked.*enabled\.filter/);
+  // compact sticky actions, collected column
+  assert.ok(css.includes("position:sticky") && css.includes("max-width:760px"));
+  assert.ok(css.includes("manageRow") && css.includes("confirmBox"));
 });

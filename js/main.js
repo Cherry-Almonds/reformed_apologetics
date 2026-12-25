@@ -1,60 +1,68 @@
 import { CONTENT } from "./content.js";
-import { answers, localize, guidelineFor, themeLabel, topicInfo, topicCounts,
+import { answers, localize, guidelineFor, themeLabel, topicCounts,
   enabledAnswers, searchAnswers, askAnswers, askSuggestions, closestTopics,
   nextAnswer, testPoolFor, dailyAnswer } from "./engine.js";
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.5.0",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.6.0",
     learn:"Learn", test:"Test", daily:"Daily", cheatsheet:"Cheatsheet", guideline:"Guideline",
     question:"Question", correct:"Correct response", why:"Why this is correct",
     sayIt:"Say it like this", verses:"Memory verses (ESV)",
     followup:"Follow-up critique", followupAnswer:"Correct answer",
     tryAgain:"Try again", next:"Next", reveal:"Reveal correct answer",
     recall:"Say your answer out loud, then reveal.",
-    all:"All", byTheme:"By theme", bookmarked:"Bookmarked", offFilter:"Off",
-    allQuestions:"All Questions", allQuestionsInfo:"Every question in one place",
+    all:"All", byTheme:"By theme", bookmarked:"Bookmarked", offFilter:"Hidden",
+    allQuestions:"All Questions", settings:"Settings", language:"Language",
+    manage:"Manage questions", manageHint:"Hidden questions are skipped in Daily, Learn, and Test. They stay searchable in Cheatsheet.",
+    hide:"Hide", show:"Show", hidden:"Hidden",
+    resetHidden:"Reset hidden questions", resetBookmarks:"Reset bookmarks",
+    confirmResetHidden:"Show all hidden questions again?",
+    confirmResetBookmarks:"Remove all bookmarks?",
+    confirm:"Yes, reset", cancel:"Cancel", close:"Close",
     questions:"questions", enabledOf:"enabled",
     noBookmarks:"No starred questions yet. Tap ☆ next to a question to bookmark it.",
-    noOff:"No questions are turned off.",
-    allOff:"All questions are turned off. Turn some back on in Cheatsheet.",
-    topicEmpty:"No enabled questions in this topic. Turn some back on in Cheatsheet.",
+    noOff:"No questions are hidden.",
+    allOff:"All questions are hidden. Show some again in Settings.",
+    topicEmpty:"No enabled questions in this topic. Show some again in Settings.",
     searchPh:"Ask a question, or search keywords, arguments, verses...",
-    searchHint:"Best answer first. Tap a result to expand. ☆ bookmarks, On/Off skips in Learn, Test, and Daily.",
+    searchHint:"Best answer first. Tap a result to expand. ☆ bookmarks. Hide questions in Settings.",
     noMatches:"No close answer yet. Closest topics:",
     allThemes:"All topics", step:"Step", of:"of", tapNext:"Tap this box for the next step",
     back:"Back", restart:"Start again", do:"Do", say:"Say", avoid:"Avoid", verse:"Verse",
     liveIt:"Live it: pray, repent quickly, work honestly, love your neighbor, protect the weak, and stay ready to answer with gentleness and respect.",
     dailyTitle:"Daily question", dailyHint:"One question a day, randomized with no repeats until every enabled question has appeared.",
     bestMatch:"Best match", otherMatches:"Other close answers",
-    on:"On", off:"Off", turnOff:"Turn off, skip in Learn, Test, and Daily",
-    turnOn:"Turn on again",
     offline:"iPhone offline: Safari Share → Add to Home Screen, open once online, then use offline.",
     starOn:"Bookmarked", starOff:"Bookmark this question" },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.5.0",
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.6.0",
     learn:"배우기", test:"시험", daily:"오늘의 질문", cheatsheet:"요약표", guideline:"지침",
     question:"질문", correct:"올바른 대답", why:"이것이 옳은 이유",
     sayIt:"이렇게 말하십시오", verses:"암송 구절 (ESV)",
     followup:"후속 비판", followupAnswer:"올바른 답",
     tryAgain:"다시 시도", next:"다음", reveal:"올바른 답 보기",
     recall:"답을 소리 내어 말한 뒤 공개하십시오.",
-    all:"전체", byTheme:"주제별", bookmarked:"북마크", offFilter:"꺼짐",
-    allQuestions:"모든 질문", allQuestionsInfo:"모든 질문을 한곳에",
+    all:"전체", byTheme:"주제별", bookmarked:"북마크", offFilter:"숨김",
+    allQuestions:"모든 질문", settings:"설정", language:"언어",
+    manage:"질문 관리", manageHint:"숨긴 질문은 오늘의 질문, 배우기, 시험에서 건너뜁니다. 요약표에서는 계속 검색할 수 있습니다.",
+    hide:"숨기기", show:"보이기", hidden:"숨김",
+    resetHidden:"숨긴 질문 초기화", resetBookmarks:"북마크 초기화",
+    confirmResetHidden:"숨긴 질문을 모두 다시 보이게 하겠습니까?",
+    confirmResetBookmarks:"북마크를 모두 지우겠습니까?",
+    confirm:"예, 초기화", cancel:"취소", close:"닫기",
     questions:"개 질문", enabledOf:"개 켜짐",
     noBookmarks:"아직 별표한 질문이 없습니다. 질문 옆 ☆를 눌러 북마크하십시오.",
-    noOff:"꺼진 질문이 없습니다.",
-    allOff:"모든 질문이 꺼져 있습니다. 요약표에서 일부를 다시 켜십시오.",
-    topicEmpty:"이 주제에 켜진 질문이 없습니다. 요약표에서 일부를 다시 켜십시오.",
+    noOff:"숨긴 질문이 없습니다.",
+    allOff:"모든 질문이 숨겨져 있습니다. 설정에서 일부를 다시 보이게 하십시오.",
+    topicEmpty:"이 주제에 켜진 질문이 없습니다. 설정에서 일부를 다시 보이게 하십시오.",
     searchPh:"질문을 입력하거나 핵심어, 논증, 구절을 검색...",
-    searchHint:"가장 좋은 답이 먼저 나옵니다. 결과를 눌러 펼치십시오. ☆는 북마크, 켜짐/꺼짐은 배우기와 시험과 오늘의 질문에서 건너뜁니다.",
+    searchHint:"가장 좋은 답이 먼저 나옵니다. 결과를 눌러 펼치십시오. ☆는 북마크입니다. 질문은 설정에서 숨기십시오.",
     noMatches:"아직 가까운 답이 없습니다. 가장 가까운 주제:",
     allThemes:"모든 주제", step:"단계", of:"/", tapNext:"다음 단계를 보려면 이 상자를 누르십시오",
     back:"뒤로", restart:"처음부터", do:"할 일", say:"말할 것", avoid:"피할 것", verse:"구절",
     liveIt:"삶으로 실천하십시오. 기도하고, 속히 회개하고, 정직하게 일하고, 이웃을 사랑하고, 약한 자를 보호하며, 온유와 존중으로 대답할 준비를 하십시오.",
     dailyTitle:"오늘의 질문", dailyHint:"하루에 한 질문, 켜진 모든 질문이 나올 때까지 반복 없이 무작위로 나옵니다.",
     bestMatch:"가장 좋은 일치", otherMatches:"다른 가까운 답",
-    on:"켜짐", off:"꺼짐", turnOff:"끄기, 배우기와 시험과 오늘의 질문에서 건너뛰기",
-    turnOn:"다시 켜기",
     offline:"iPhone 오프라인: Safari 공유 → 홈 화면에 추가, 온라인으로 한 번 연 뒤 오프라인으로 사용하십시오.",
     starOn:"북마크됨", starOff:"이 질문 북마크" }
 };
@@ -62,7 +70,9 @@ const UI = {
 let lang = load("apologetics-lang-v1", "en") === "ko" ? "ko" : "en";
 let bookmarks = load("apologetics-bookmarks-v1", migrateBookmarks());
 let off = load("apologetics-off-v1", {});
-let mode = "learn";
+let mode = "daily";
+let settingsOpen = false;
+let confirmReset = null; // null | hidden | bookmarks
 let learnTopic = "All";
 let current = nextAnswer(enabledAnswers(all, off)) || all[0];
 let revealed = false;
@@ -97,19 +107,71 @@ function chrome() {
   document.querySelector("#appTitle").textContent = t().title;
   document.querySelector("#appSub").textContent = t().sub;
   document.querySelector("#offlineHint").textContent = t().offline;
-  document.querySelector("#langToggle").textContent = lang === "en" ? "한국어" : "English";
-  document.querySelector("#langToggle").setAttribute("aria-label",
-    lang === "en" ? "Switch to Korean" : "Switch to English");
+  const sb = document.querySelector("#settingsBtn");
+  sb.textContent = "⚙ " + t().settings;
+  sb.setAttribute("aria-label", t().settings);
+  sb.setAttribute("aria-expanded", settingsOpen ? "true" : "false");
+  renderSettings();
   document.querySelectorAll(".tabs button").forEach(b => {
     b.textContent = t()[b.dataset.mode];
     b.classList.toggle("active", b.dataset.mode === mode);
     b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false");
   });
 }
-document.querySelector("#langToggle").onclick = () => {
-  lang = lang === "en" ? "ko" : "en";
-  save("apologetics-lang-v1", lang); render();
+document.querySelector("#settingsBtn").onclick = () => {
+  settingsOpen = !settingsOpen; confirmReset = null; render();
 };
+function renderSettings() {
+  const panel = document.querySelector("#settingsPanel");
+  panel.hidden = !settingsOpen;
+  if (!settingsOpen) { panel.innerHTML = ""; return; }
+  const groups = CONTENT.themes.map(th => {
+    const rows = all.filter(q => q.theme === th).map(q => {
+      const v = L(q), hid = isOff(q);
+      return `<div class="manageRow${hid ? " isOff" : ""}"><span>${esc(v.topic)}</span>
+        <button data-hide="${esc(q.id)}" aria-pressed="${hid}"
+          aria-label="${hid ? t().show : t().hide}: ${esc(v.topic)}">${hid ? t().show : t().hide}</button></div>`;
+    }).join("");
+    return `<h3 class="manageTheme">${esc(themeLabel(th, lang))}</h3>${rows}`;
+  }).join("");
+  const confirmBox = confirmReset ? `<div class="confirmBox" role="alertdialog"
+      aria-label="${confirmReset === "hidden" ? t().confirmResetHidden : t().confirmResetBookmarks}">
+      <p>${confirmReset === "hidden" ? t().confirmResetHidden : t().confirmResetBookmarks}</p>
+      <div class="actions"><button id="confirmResetBtn" class="primary">${t().confirm}</button>
+      <button id="cancelResetBtn">${t().cancel}</button></div></div>` : "";
+  panel.innerHTML = `<div class="box box-settings"><h3>${t().settings}</h3>
+    <div class="manageRow"><span>${t().language}</span>
+      <button id="langToggle" aria-label="${lang === "en" ? "Switch to Korean" : "Switch to English"}">${lang === "en" ? "한국어" : "English"}</button></div>
+    <h3 class="manageTheme">${t().manage}</h3><p class="hint">${t().manageHint}</p>
+    ${groups}
+    <div class="actions"><button id="resetHidden">${t().resetHidden}</button>
+    <button id="resetBookmarks">${t().resetBookmarks}</button></div>
+    ${confirmBox}</div>`;
+  panel.querySelector("#langToggle").onclick = () => {
+    lang = lang === "en" ? "ko" : "en";
+    save("apologetics-lang-v1", lang); render();
+  };
+  panel.querySelectorAll("[data-hide]").forEach(b => b.onclick = () => {
+    const id = b.dataset.hide;
+    if (off[id]) delete off[id]; else off[id] = true;
+    save("apologetics-off-v1", off);
+    if (off[current.id]) {
+      const poolNow = enabledAnswers(all, off);
+      if (poolNow.length) current = nextAnswer(poolNow);
+    }
+    render();
+  });
+  panel.querySelector("#resetHidden").onclick = () => { confirmReset = "hidden"; render(); };
+  panel.querySelector("#resetBookmarks").onclick = () => { confirmReset = "bookmarks"; render(); };
+  const cb = panel.querySelector("#confirmResetBtn");
+  if (cb) cb.onclick = () => {
+    if (confirmReset === "hidden") { off = {}; save("apologetics-off-v1", off); }
+    if (confirmReset === "bookmarks") { bookmarks = {}; save("apologetics-bookmarks-v1", bookmarks); }
+    confirmReset = null; render();
+  };
+  const xb = panel.querySelector("#cancelResetBtn");
+  if (xb) xb.onclick = () => { confirmReset = null; render(); };
+}
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   mode = b.dataset.mode; revealed = false; render();
 });
@@ -120,14 +182,11 @@ function box(kind, label, inner) {
 function starBtn(q) {
   return `<button class="star" data-star="${esc(q.id)}" aria-pressed="${starred(q)}" aria-label="${starred(q) ? t().starOn : t().starOff}" title="${starred(q) ? t().starOn : t().starOff}">${starred(q) ? "★" : "☆"}</button>`;
 }
-function toggleBtn(q) {
-  return `<button class="toggle" data-toggle="${esc(q.id)}" aria-pressed="${!isOff(q)}" aria-label="${isOff(q) ? t().turnOn : t().turnOff}" title="${isOff(q) ? t().turnOn : t().turnOff}">${isOff(q) ? t().off : t().on}</button>`;
-}
 function questionBox(q, term = "") {
   const v = L(q);
   return box("question", t().question,
-    `<p class="meta">${esc(v.themeLabel)} • ${esc(v.opponent)} • ${esc(v.tone)} • ${esc(v.topic)}</p>
-     <p class="question">${starBtn(q)} “${mark(v.question, term)}” ${toggleBtn(q)}</p>`);
+    `<p class="meta">${esc(v.themeLabel)}</p>
+     <p class="question">${starBtn(q)} “${mark(v.question, term)}”</p>`);
 }
 function correctBox(q, term = "") {
   return box("correct", t().correct, `<p class="correct">${mark(L(q).correct, term)}</p>`);
@@ -161,17 +220,6 @@ function bindStars(root = document) {
     if (bookmarks[id]) delete bookmarks[id]; else bookmarks[id] = true;
     save("apologetics-bookmarks-v1", bookmarks); render();
   });
-  root.querySelectorAll("[data-toggle]").forEach(b => b.onclick = e => {
-    e.preventDefault(); e.stopPropagation();
-    const id = b.dataset.toggle;
-    if (off[id]) delete off[id]; else off[id] = true;
-    save("apologetics-off-v1", off);
-    if (off[current.id]) {
-      const p = enabledAnswers(all, off);
-      if (p.length) current = nextAnswer(p);
-    }
-    render();
-  });
 }
 function learnPool() {
   const enabled = enabledAnswers(all, off);
@@ -180,7 +228,7 @@ function learnPool() {
 function bindActions(list) {
   const again = document.querySelector("#tryAgain");
   if (again) again.onclick = () => {
-    if (mode === "learn" || mode === "daily") { mode = "test"; testType = "all"; }
+    if (mode === "learn") { mode = "test"; testType = "all"; }
     revealed = false; render(); window.scrollTo(0, 0);
   };
   const next = document.querySelector("#next");
@@ -204,14 +252,13 @@ function render() {
 function renderLearn() {
   const counts = topicCounts(all, off);
   const totalEnabled = enabledAnswers(all, off).length;
-  const cards = [{ theme: "All", label: t().allQuestions, info: t().allQuestionsInfo,
+  const cards = [{ theme: "All", label: t().allQuestions,
       enabled: totalEnabled, total: all.length },
-    ...counts.map(c => ({ ...c, label: themeLabel(c.theme, lang),
-      info: topicInfo(c.theme, lang) }))]
+    ...counts.map(c => ({ ...c, label: themeLabel(c.theme, lang) }))]
     .map(c => `<button class="topicCard${learnTopic === c.theme ? " active" : ""}"
         data-learn-topic="${esc(c.theme)}" aria-pressed="${learnTopic === c.theme}">
-        <strong>${esc(c.label)}</strong><span>${esc(c.info)}</span>
-        <span class="count">${c.enabled}/${c.total} ${t().enabledOf} • ${c.total} ${t().questions}</span>
+        <strong>${esc(c.label)}</strong>
+        <span class="count">${c.enabled}/${c.total}</span>
       </button>`).join("");
   const p = learnPool();
   let body = `<div class="topicGrid">${cards}</div>`;
@@ -235,18 +282,28 @@ function renderDaily() {
   const q = dailyAnswer(all, new Date(), off);
   if (!q) { app.innerHTML = emptyBox(t().allOff); return; }
   current = q;
-  app.innerHTML = box("ask", t().dailyTitle, `<p class="hint">${t().dailyHint}</p>`) +
-    questionBox(q) + correctBox(q) + whyBox(q) + verseBox(q) + followupBox(q) + actions();
-  bindStars(); bindActions(enabledAnswers(all, off));
+  let body = questionBox(q) + `<p class="hint">${t().recall}</p>`;
+  if (!revealed) {
+    body += `<div class="actions"><button id="reveal" class="primary">${t().reveal}</button></div>`;
+  } else {
+    body += correctBox(q) + whyBox(q) + verseBox(q) + followupBox(q);
+  }
+  app.innerHTML = body;
+  bindStars();
+  const reveal = document.querySelector("#reveal");
+  if (reveal) reveal.onclick = () => { revealed = true; render(); };
 }
 
 function renderTest() {
-  const types = [["all", t().all], ["theme", t().byTheme], ["bookmarked", t().bookmarked]];
+  const enabled = enabledAnswers(all, off);
+  const counts = topicCounts(all, off);
+  const types = [["all", `${t().all} (${enabled.length})`], ["theme", t().byTheme],
+    ["bookmarked", `${t().bookmarked} (${enabled.filter(q => bookmarks[q.id]).length})`]];
   let head = `<div class="chips" role="tablist" aria-label="Test type">${types.map(([id, label]) =>
     `<button data-test-type="${id}" class="${id === testType ? "active" : ""}" aria-pressed="${id === testType}">${label}</button>`).join("")}</div>`;
   if (testType === "theme") {
     head += `<div class="chips" role="tablist" aria-label="Topic">${CONTENT.themes.map(th =>
-      `<button data-test-theme="${esc(th)}" class="${th === testTheme ? "active" : ""}" aria-pressed="${th === testTheme}">${esc(themeLabel(th, lang))}</button>`).join("")}</div>`;
+      `<button data-test-theme="${esc(th)}" class="${th === testTheme ? "active" : ""}" aria-pressed="${th === testTheme}">${esc(themeLabel(th, lang))} (${counts.find(c => c.theme === th).enabled})</button>`).join("")}</div>`;
   }
   const p = testPoolFor(testType, testTheme, all, bookmarks, off);
   if (!p.length) {
@@ -318,7 +375,7 @@ function renderSheet() {
       const head = sheetQuery && i === 0 ? `<h2 class="askHead">${t().bestMatch}</h2>`
         : sheetQuery && i === 1 ? `<h2 class="askHead">${t().otherMatches}</h2>` : "";
       return head + `<details class="result${isOff(q) ? " isOff" : ""}"${sheetQuery && i === 0 ? " open" : ""}>
-       <summary>${starBtn(q)}<strong>${mark(v.topic, sheetQuery)}</strong> • ${esc(v.themeLabel)} ${toggleBtn(q)}<br>
+       <summary>${starBtn(q)}<strong>${mark(v.topic, sheetQuery)}</strong> • ${esc(v.themeLabel)}${isOff(q) ? " • " + t().hidden : ""}<br>
        <span class="questionSmall">“${mark(v.question, sheetQuery)}”</span><br>
        <span>${mark(v.correct, sheetQuery)}</span></summary>
        ${questionBox(q, sheetQuery)}${fullBoxes(q, sheetQuery)}</details>`;

@@ -1,29 +1,42 @@
 # Apologetics Trainer
 
-Learn / Test / Daily / Cheatsheet / Guideline for Reformed apologetics practice.
+Daily / Learn / Test / Cheatsheet / Guideline for Reformed apologetics practice.
 One hard question -> one general holistic correct answer (always 2 sentences).
 Heart of the tool: tough question -> Reformed answer -> why it is right ->
 follow-up critique -> correct answer. Repeat until the language is natural.
 Simple language, short sentences, substance kept. No scores.
 EN / 한국어 toggle with full Korean content; verse references stay in English.
 
-- Learn: topic cards with descriptions and enabled/total counts, plus All
+- Daily (first tab): one date-seeded randomized question a day, no repeats
+  until every enabled question has appeared, then reshuffle. Hidden answer,
+  Reveal button like Test, star bookmark, no Next / Try again.
+- Learn: topic cards with name and enabled/total count only, plus All
   Questions. Boxed Question, Correct response, Why bullets, Say it like
   this, Memory verses (ESV), Follow-up critique.
-- Test: three types (All, By theme, Bookmarked). Say the answer out loud,
-  reveal Correct + Why, then follow-up and verses automatically.
-- Daily: one date-seeded randomized question a day, no repeats until every
-  enabled question has appeared, then reshuffle. Answer and Scripture shown.
+- Test: three types (All, By theme, Bookmarked) with enabled counts on
+  every category. Say the answer out loud, reveal Correct + Why, then
+  follow-up and verses automatically.
 - Cheatsheet: Ask/Search merged. Type a question or keywords; best answer
   first, expandable results, synonyms and verse references, Korean terms.
-  Filters: All, Bookmarked, Off.
+  Filters: All, Bookmarked, Hidden.
 - Guideline: one clickable workflow box, 5 steps. Click to move to next step.
-- ☆ bookmarks. On/Off toggle skips a question in Learn, Test, and Daily;
-  it stays searchable, dimmed, in Cheatsheet. Actions: Try again / Next.
+- ☆ bookmarks next to the question. No On toggle next to questions.
+- Settings (⚙): Korean toggle, Manage questions hide/show grouped by
+  topic, reset hidden questions and reset bookmarks, each with a
+  confirmation. Hidden questions are skipped in Daily, Learn, and Test;
+  they stay searchable, dimmed, in Cheatsheet.
+- Compact collected boxes, sticky Try again / Next actions, no wall of
+  text. Mobile scrolling is minimized, not collapsible sections.
 
 Topics: Knowing God, Trusting the Bible, Jesus and Salvation, Christian
-Life, Islam and Heresy. 26 questions; add a question in `js/content.js`
-and the same id in `js/content-ko.js` to expand.
+Life, Islam and Heresy, Reformed Doctrine. 36 questions; add a question in
+`js/content.js` and the same id in `js/content-ko.js` to expand.
+Reformed Doctrine is core only, easily digestible without losing real
+doctrine: faith/pistis, noticia/assensus/fiducia, sin, total depravity,
+justification, sanctification/union, regeneration/repentance,
+assurance/perseverance, covenant/election, law/gospel/means of grace,
+sourced from Scripture and Westminster/Heidelberg/Belgic where accurate.
+Neo-Calvinist thinkers are deferred as too advanced for now.
 
 ## Run locally
 Open `index.html`, or serve the folder with any static server.
@@ -56,3 +69,9 @@ v0.5.0: topics and daily. Clear topic names with descriptions and counts,
 26 questions including Islam and Heresy, full Korean, Daily no-repeat
 cycle, merged Ask/Cheatsheet search, bookmarks filter, manage On/Off,
 Key Moves box removed.
+
+v0.6.0: settings and Reformed Doctrine. Daily first with reveal and star,
+no Next/Try again; Settings gear with Korean toggle, grouped hide/show
+manage, reset hidden/bookmarks with confirmation; no On toggle next to
+questions; topic name and count only; test category counts; compact
+sticky layout; 10 Reformed Doctrine core questions, full Korean, 36 total.

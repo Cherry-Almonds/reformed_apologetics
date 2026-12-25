@@ -6,9 +6,9 @@ import { answers, answerById, localize, guidelineFor, searchAnswers,
   dailyAnswer, dailyOrder, enabledAnswers, topicCounts, closestTopics } from "../js/engine.js";
 
 const sentences = s => s.split(/(?<=[.!?])\s+/).filter(Boolean);
-test("26 holistic answers, correct response always 2 sentences", () => {
-  assert.equal(CONTENT.questions.length, 26);
-  assert.equal(new Set(CONTENT.questions.map(q => q.correct)).size, 26);
+test("36 holistic answers, correct response always 2 sentences", () => {
+  assert.equal(CONTENT.questions.length, 36);
+  assert.equal(new Set(CONTENT.questions.map(q => q.correct)).size, 36);
   for (const q of CONTENT.questions) {
     assert.equal(sentences(q.correct).length, 2, q.id + ": " + q.correct);
     assert.ok(q.correct.length > 90, q.id);
@@ -29,13 +29,16 @@ test("every holistic answer complete with substance", () => {
 });
 test("defined theme tabs cover all questions", () => {
   assert.deepEqual(CONTENT.themes,
-    ["Knowing God", "Trusting the Bible", "Jesus and Salvation", "Christian Life", "Islam and Heresy"]);
-  for (const th of CONTENT.themes) { assert.ok(!th.includes("/"), th); assert.ok(CONTENT.topicInfo[th].length > 15, th); }
+    ["Knowing God", "Trusting the Bible", "Jesus and Salvation", "Christian Life", "Islam and Heresy", "Reformed Doctrine"]);
+  for (const th of CONTENT.themes) assert.ok(!th.includes("/"), th);
+  assert.equal(CONTENT.topicInfo, undefined, "topic descriptions removed");
   for (const q of CONTENT.questions) assert.ok(CONTENT.themes.includes(q.theme), q.id);
   for (const t of CONTENT.themes) assert.ok(CONTENT.questions.some(q => q.theme === t), t);
   assert.equal(answerById("evil").theme, "Knowing God");
   assert.equal(answerById("resurrection").theme, "Jesus and Salvation");
   assert.equal(answerById("islam-trinity").theme, "Islam and Heresy");
+  assert.equal(answerById("faith-parts").theme, "Reformed Doctrine");
+  assert.equal(CONTENT.questions.filter(q => q.theme === "Reformed Doctrine").length, 10);
 });
 test("search by keywords, arguments, verses, synonyms, Korean", () => {
   assert.ok(searchAnswers(answers(), "borrowed capital").length >= 3);
@@ -94,7 +97,7 @@ test("ask logic finds the correct answer offline, with narrowing", () => {
   assert.ok(sugKo.keywords.some(w => /[가-힣]/.test(w)));
 });
 test("three test types and simple next", () => {
-  assert.equal(testPoolFor("all", null, answers(), {}).length, 26);
+  assert.equal(testPoolFor("all", null, answers(), {}).length, 36);
   assert.ok(testPoolFor("theme", "Jesus and Salvation", answers(), {})
     .every(q => q.theme === "Jesus and Salvation"));
   assert.deepEqual(testPoolFor("bookmarked", null, answers(), { evil: true, hell: true })
@@ -109,20 +112,20 @@ test("removed complexity stays out of content", () => {
 
 test("daily randomized no repeats per cycle, respects off, empty guard", () => {
   let start = new Date(2026, 0, 1);
-  while (Math.floor(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()) / 86400000) % 26 !== 0)
+  while (Math.floor(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()) / 86400000) % 36 !== 0)
     start.setDate(start.getDate() + 1);
   const seen = [];
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 36; i++) {
     const d = new Date(start); d.setDate(d.getDate() + i);
     seen.push(dailyAnswer(answers(), d, {}).id);
   }
-  assert.equal(new Set(seen).size, 26, "no repeats in cycle");
+  assert.equal(new Set(seen).size, 36, "no repeats in cycle");
   const nextCycle = [];
-  for (let i = 26; i < 52; i++) {
+  for (let i = 36; i < 72; i++) {
     const d = new Date(start); d.setDate(d.getDate() + i);
     nextCycle.push(dailyAnswer(answers(), d, {}).id);
   }
-  assert.equal(new Set(nextCycle).size, 26);
+  assert.equal(new Set(nextCycle).size, 36);
   assert.notDeepEqual(nextCycle, seen, "reshuffled next cycle");
   const offAll = Object.fromEntries(answers().map(q => [q.id, true]));
   assert.equal(dailyAnswer(answers(), start, offAll), null);
@@ -130,11 +133,11 @@ test("daily randomized no repeats per cycle, respects off, empty guard", () => {
 });
 test("manage on/off skipped everywhere, counts, empty pools", () => {
   const off = { evil: true, hell: true };
-  assert.equal(enabledAnswers(answers(), off).length, 24);
+  assert.equal(enabledAnswers(answers(), off).length, 34);
   assert.ok(!testPoolFor("all", null, answers(), {}, off).some(q => off[q.id]));
   assert.ok(!testPoolFor("bookmarked", null, answers(), { evil: true }, off).length);
   const counts = topicCounts(answers(), off);
-  assert.equal(counts.reduce((a, c) => a + c.total, 0), 26);
+  assert.equal(counts.reduce((a, c) => a + c.total, 0), 36);
   assert.equal(counts.find(c => c.theme === "Knowing God").enabled,
     counts.find(c => c.theme === "Knowing God").total - 2);
   const offAll = Object.fromEntries(answers().map(q => [q.id, true]));
@@ -146,4 +149,23 @@ test("Korean fallback when translation missing", () => {
   const v = localize(fake, "ko");
   assert.equal(v.question, fake.question);
   assert.ok(v.themeLabel.length > 0);
+});
+
+test("Reformed Doctrine core, sourced, no neo-Calvinist thinkers", () => {
+  const ids = ["faith-pistis","faith-parts","what-is-sin","total-depravity",
+    "justification","sanctification-union","regeneration-repentance",
+    "assurance-perseverance","covenant-election","law-gospel"];
+  for (const id of ids) assert.ok(answerById(id), id);
+  const text = JSON.stringify(CONTENT.questions.filter(q => q.theme === "Reformed Doctrine"));
+  for (const term of ["pistis","noticia","assensus","fiducia","perfect",
+    "image of God","Westminster","Heidelberg","Belgic","common grace","means of grace"]) {
+    assert.ok(text.toLowerCase().includes(term.toLowerCase()), term);
+  }
+  const allText = JSON.stringify(CONTENT) + JSON.stringify(KO);
+  for (const name of ["Kuyper","Bavinck","Dooyeweerd","Van Til","neo-Calvin","neo Calvin"]) {
+    assert.ok(!allText.includes(name), "deferred: " + name);
+  }
+  assert.ok(searchAnswers(answers(), "fiducia").some(q => q.id === "faith-parts"));
+  assert.ok(searchAnswers(answers(), "피두키아").some(q => q.id === "faith-parts"));
+  assert.ok(searchAnswers(answers(), "칭의").some(q => q.id === "justification"));
 });

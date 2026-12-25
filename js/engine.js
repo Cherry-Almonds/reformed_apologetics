@@ -33,11 +33,6 @@ export function guidelineFor(lang = "en") {
 export function themeLabel(theme, lang = "en") {
   return lang === "ko" ? (KO.themes[theme] || theme) : theme;
 }
-export function topicInfo(theme, lang = "en") {
-  return lang === "ko"
-    ? (KO.topicInfo?.[theme] || CONTENT.topicInfo[theme] || "")
-    : (CONTENT.topicInfo[theme] || "");
-}
 
 export const SYNONYMS = {
   hell: ["eternal punishment", "judgment", "wrath"],
@@ -55,7 +50,21 @@ export const SYNONYMS = {
   진화: ["창조", "창세기", "기원"],
   이슬람: ["무슬림", "꾸란", "무함마드"],
   낙태: ["태아", "생명"],
-  기도: ["응답 없음", "구함"]
+  기도: ["응답 없음", "구함"],
+  faith: ["pistis", "fiducia", "trust", "noticia", "assensus"],
+  pistis: ["faith", "trust", "fiducia"],
+  fiducia: ["faith", "trust", "noticia", "assensus"],
+  sin: ["image of god", "fall short", "lawlessness", "perfect"],
+  justification: ["declared righteous", "imputed", "faith alone"],
+  sanctification: ["union with christ", "holiness", "means of grace"],
+  regeneration: ["new birth", "new heart", "repentance"],
+  election: ["covenant", "chosen", "predestination"],
+  믿음: ["피스티스", "피두키아", "신뢰", "노티티아"],
+  죄: ["하나님의 형상", "미치지 못함", "완전"],
+  칭의: ["의롭다고 선언", "전가", "오직 믿음"],
+  성화: ["그리스도와의 연합", "거룩", "은혜의 수단"],
+  중생: ["새 출생", "새 마음", "회개"],
+  선택: ["언약", "택함", "예정"]
 };
 export function expandQuery(query) {
   const words = String(query || "").toLowerCase()

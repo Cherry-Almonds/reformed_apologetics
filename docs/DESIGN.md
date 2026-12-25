@@ -1,6 +1,6 @@
 # Design
 
-Learn, Test, Daily, Cheatsheet, Guideline. One hard question -> one holistic
+Daily, Learn, Test, Cheatsheet, Guideline. One hard question -> one holistic
 correct answer, always 2 sentences. Presuppositional first, evidential
 support. Simple language without sacrificing salient points. No scores.
 
@@ -8,13 +8,28 @@ Keep only: star bookmark next to the question, Try again / Next, automatic
 follow-up after reveal, verses inside the answer. No drills, copy, grading,
 progress, opponent packs, or local notes/highlight/edit.
 
-Test: three types (All, By theme, Bookmarked), recall out loud, reveal
-Correct + Why bullets + follow-up + verses.
+Daily first: date-seeded permutation, no repeats per cycle, reshuffle next
+cycle, respects hidden. Hidden answer, Reveal like Test, star bookmark,
+no Next/Try again.
+Learn: topic cards, name and enabled/total count only, no descriptions.
+Test: three types (All, By theme, Bookmarked) with enabled counts on every
+category, recall out loud, reveal Correct + Why bullets + follow-up + verses.
 Cheatsheet: merged Ask/Search, best answer first, expandable results,
-All/Bookmarked/Off filters, On/Off manage toggle skipped in Learn/Test/Daily.
+All/Bookmarked/Hidden filters.
+Settings gear panel: Korean toggle, Manage questions hide/show grouped by
+topic, reset hidden and reset bookmarks each with confirmation. No On
+toggle next to questions; hidden skipped in Daily/Learn/Test, searchable
+dimmed in Cheatsheet.
 Guideline: one clickable box, 5 steps, click transitions to the next step.
-Daily: date-seeded permutation, no repeats per cycle, reshuffle next cycle,
-respects Off. Learn: topic cards with descriptions and enabled/total counts.
-Korean: EN/한국어 toggle, full content in js/content-ko.js keyed by question
-id; verse references stay in English. 26 questions, expandable by adding an
-id to both content files.
+Compact collected boxes, sticky actions, no wall of text, not collapsible;
+mobile scrolling acceptable but minimized.
+Korean: EN/한국어 toggle in Settings, full content in js/content-ko.js
+keyed by question id; verse references stay in English. 36 questions,
+expandable by adding an id to both content files.
+Reformed Doctrine core only (10): pistis, noticia/assensus/fiducia, sin as
+failing God's image/law in motivation, intention, action, results, all the
+time, total depravity, justification, sanctification/union,
+regeneration/repentance, assurance/perseverance, covenant/election/common
+grace, law/gospel/means of grace. Scripture first, then
+Westminster/Heidelberg/Belgic where accurate; do not make things up.
+Neo-Calvinist thinkers deferred, too advanced for easily digestible core.

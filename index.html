@@ -13,11 +13,12 @@
 </head><body>
 <header>
 <div class="headRow"><h1 id="appTitle">Apologetics Trainer</h1>
-<button id="langToggle" aria-label="Language">한국어</button></div>
-<p id="appSub">Reformed • ESV • gentleness and respect • v0.5.0</p>
+<button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙ Settings</button></div>
+<p id="appSub">Reformed • ESV • gentleness and respect • v0.6.0</p>
 </header>
+<section id="settingsPanel" hidden></section>
 <nav class="tabs" aria-label="Mode">
-<button data-mode="learn" class="active">Learn</button><button data-mode="test">Test</button><button data-mode="daily">Daily</button><button data-mode="cheatsheet">Cheatsheet</button><button data-mode="guideline">Guideline</button>
+<button data-mode="daily" class="active">Daily</button><button data-mode="learn">Learn</button><button data-mode="test">Test</button><button data-mode="cheatsheet">Cheatsheet</button><button data-mode="guideline">Guideline</button>
 </nav>
 <main id="app"></main>
 <footer><p class="hint" id="offlineHint">iPhone offline: Safari Share → Add to Home Screen, open once online, then use offline.</p></footer>
