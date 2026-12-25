@@ -9,15 +9,14 @@ h1{margin:10px 0 2px;font-size:1.45rem}header p{color:#555;margin:0 0 4px;font-s
 .box h3{margin:0 0 6px;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase}
 .box p{margin:5px 0}.box ol,.box ul{margin:5px 0;padding-left:20px}.box li{margin:3px 0}
 .box-question{background:#fff7ed;border-color:#9a3412}.box-question h3{color:#9a3412}
-.box-correct{background:#ecfdf5;border-color:#047857}.box-correct h3{color:#047857}
-.box-why{background:#eff6ff;border-color:#1d4ed8}.box-why h3{color:#1d4ed8}
-.box-say{background:#fefce8;border-color:#a16207}.box-say h3{color:#a16207}
+.box-say{background:#ecfdf5;border-color:#047857}.box-say h3{color:#047857}
+.box-context{background:#fff;border-color:#1d4ed8}.box-context h3{color:#1d4ed8}
 .box-moves{background:#f5f3ff;border-color:#6d28d9}.box-moves h3{color:#6d28d9}
-.box-verses{background:#fdf2f8;border-color:#be185d}.box-verses h3{color:#be185d}
-.box-followup{background:#fef2f2;border-color:#b91c1c}.box-followup h3{color:#b91c1c}
+.box-verses{background:#f5f3ff;border-color:#6d28d9}.box-verses h3{color:#6d28d9}
+.box-followup{background:#fffbeb;border-color:#b45309}.box-followup h3{color:#b45309}
 .box-principles,.box-principle{background:#f0fdfa;border-color:#0f766e}.box-principles h3,.box-principle h3{color:#0f766e}
 .meta{color:#b91c1c;font-weight:700}.question{font-size:1.22rem;line-height:1.3;font-weight:650}
-.correct{font-size:1.05rem;font-weight:650}.critique{font-style:italic}
+.sayText{font-size:1.05rem;font-weight:650}.critique{font-style:italic}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
 .chips button{padding:8px 11px;border-radius:999px;border:2px solid #111827;background:#fff;font:inherit;cursor:pointer}
 .chips button.active{background:#facc15}
@@ -111,8 +110,8 @@ html[data-read-theme="dark"] mark{background:#854d0e;color:#fff}
 /* v0.8 say-it bubble, deliberate hide, hidden-only settings */
 .metaRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
 .hideBtn{border:1.5px solid #9a3412;background:#fff;color:#9a3412;border-radius:999px;font:inherit;font-size:.8rem;font-weight:750;padding:4px 11px;cursor:pointer;white-space:nowrap}
-.sayBubble{position:relative;background:#fff;border:2px solid #a16207;border-radius:16px;padding:10px 14px;margin:4px 0 2px}
-.sayBubble:after{content:"";position:absolute;left:28px;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2px solid #a16207;border-bottom:2px solid #a16207;transform:rotate(45deg)}
+.sayBubble{position:relative;background:#fff;border:2px solid #047857;border-radius:16px;padding:10px 14px;margin:4px 0 2px}
+.sayBubble:after{content:"";position:absolute;left:28px;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2px solid #047857;border-bottom:2px solid #047857;transform:rotate(45deg)}
 .sayBubble ol{margin:2px 0;padding-left:20px}
 .sheetSay{display:block;margin:9px 0 7px;line-height:1.5}
 .expandHint{display:block;color:#555;font-size:.88rem;font-weight:700;margin-top:8px}
@@ -122,3 +121,6 @@ html[data-read-theme="dark"] .expandHint{color:#cbd5e1}
 html[data-read-theme="high-contrast"] .sayBubble,html[data-read-theme="high-contrast"] .sayBubble:after{background:#fff;border-color:#000}
 html[data-read-theme="high-contrast"] .hideBtn{background:#fff;color:#000;border-color:#000}
 html[data-read-theme="high-contrast"] .expandHint{color:#000}
+
+/* v0.9 simple structure: Say, Context, Answer follow-up, Scripture */
+.box-context ul{margin:5px 0;padding-left:20px}.sayBubble p{margin:2px 0}

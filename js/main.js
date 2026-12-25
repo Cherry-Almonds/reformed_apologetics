@@ -5,12 +5,12 @@ import { answers, localize, guidelineFor, themeLabel, topicCounts,
 
 const all = answers();
 const UI = {
-  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.8.0",
+  en: { title:"Apologetics Trainer", sub:"Reformed • ESV • gentleness and respect • v0.9.0",
     learn:"Learn", test:"Test", daily:"Daily", cheatsheet:"Cheatsheet", guideline:"Guideline",
-    question:"Question", correct:"Correct response", why:"Why this is correct",
-    sayIt:"Say it like this", verses:"Memory verses (ESV)",
-    followup:"Follow-up critique", followupAnswer:"Correct answer",
-    testMe:"Test me!", next:"Next", reveal:"Reveal correct answer",
+    question:"Question", context:"Context",
+    sayIt:"Say it like this", verses:"Scripture",
+    followup:"Answer follow-up",
+    testMe:"Test me!", next:"Next", reveal:"Reveal answer",
     recall:"Say your answer out loud, then reveal.",
     all:"All", byTheme:"By theme", bookmarked:"Bookmarked", offFilter:"Hidden",
     allQuestions:"All Questions", settings:"Settings", language:"Language",
@@ -40,12 +40,12 @@ const UI = {
     lineSpacing:"Line spacing", normal:"Normal", large:"Large", extraLarge:"Extra large",
     warm:"Warm", highContrast:"High contrast", dark:"Dark",
     compact:"Compact", relaxed:"Relaxed" },
-  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.8.0",
+  ko: { title:"변증학 훈련", sub:"개혁주의 • ESV • 온유와 존중 • v0.9.0",
     learn:"배우기", test:"시험", daily:"오늘의 질문", cheatsheet:"요약표", guideline:"지침",
-    question:"질문", correct:"올바른 대답", why:"이것이 옳은 이유",
-    sayIt:"이렇게 말하십시오", verses:"암송 구절 (ESV)",
-    followup:"후속 비판", followupAnswer:"올바른 답",
-    testMe:"시험해 보세요!", next:"다음", reveal:"올바른 답 보기",
+    question:"질문", context:"맥락",
+    sayIt:"이렇게 말하십시오", verses:"성경",
+    followup:"후속 질문에 답하기",
+    testMe:"시험해 보세요!", next:"다음", reveal:"답 보기",
     recall:"답을 소리 내어 말한 뒤 공개하십시오.",
     all:"전체", byTheme:"주제별", bookmarked:"북마크", offFilter:"숨김",
     allQuestions:"모든 질문", settings:"설정", language:"언어",
@@ -257,27 +257,24 @@ function questionBox(q, term = "") {
 }
 function sayBox(q, term = "") {
   return box("say", t().sayIt,
-    `<div class="sayBubble"><ol>${L(q).sayIt.map(line => `<li>${mark(line, term)}</li>`).join("")}</ol></div>`);
+    `<div class="sayBubble"><p class="sayText">${mark(L(q).sayIt, term)}</p></div>`);
 }
-function correctBox(q, term = "") {
-  return box("correct", t().correct, `<p class="correct">${mark(L(q).correct, term)}</p>`);
-}
-function whyBox(q, term = "") {
-  return box("why", t().why, `<ul>${L(q).why.map(p => `<li>${mark(p, term)}</li>`).join("")}</ul>`);
+function contextBox(q, term = "") {
+  return box("context", t().context, `<ul>${L(q).context.map(p => `<li>${mark(p, term)}</li>`).join("")}</ul>`);
 }
 function verseBox(q, term = "") {
   return box("verses", t().verses,
-    `<ul>${L(q).verses.map(v => `<li><strong>${mark(v.ref, term)}</strong> — ${mark(v.phrase, term)}</li>`).join("")}</ul>`);
+    `<ul>${L(q).verses.map(v => `<li><strong>${mark(v.ref, term)}</strong> — “${mark(v.phrase, term)}”</li>`).join("")}</ul>`);
 }
 function followupBox(q, term = "") {
   const v = L(q);
   return box("followup", t().followup,
     `<p class="critique">“${mark(v.followupCritique, term)}”</p>
-     <p><strong>${t().followupAnswer}:</strong> ${mark(v.followupAnswer, term)}</p>`);
+     <p>${mark(v.followupAnswer, term)}</p>`);
 }
 function fullBoxes(q, term = "") {
-  return correctBox(q, term) + whyBox(q, term) + sayBox(q, term) +
-    verseBox(q, term) + followupBox(q, term);
+  return sayBox(q, term) + contextBox(q, term) +
+    followupBox(q, term) + verseBox(q, term);
 }
 function actions() {
   return `<div class="actions"><button id="testMe">${t().testMe}</button><button id="next" class="primary">${t().next}</button></div>`;
@@ -369,7 +366,7 @@ function renderDaily() {
   if (!revealed) {
     body += `<div class="actions"><button id="reveal" class="primary">${t().reveal}</button></div>`;
   } else {
-    body += correctBox(q) + whyBox(q) + sayBox(q) + verseBox(q) + followupBox(q);
+    body += fullBoxes(q);
   }
   app.innerHTML = body;
   bindStars(); bindHide();
@@ -401,7 +398,7 @@ function renderTest() {
   if (!revealed) {
     body += `<div class="actions"><button id="reveal" class="primary">${t().reveal}</button></div>`;
   } else {
-    body += correctBox(q) + whyBox(q) + sayBox(q) + followupBox(q) + verseBox(q);
+    body += fullBoxes(q);
   }
   app.innerHTML = body + actions();
   bindTestChips(); bindStars(); bindHide(); bindActions(p);
@@ -465,9 +462,9 @@ function renderSheet() {
       return head + `<details class="result${isOff(q) ? " isOff" : ""}"${sheetQuery && i === 0 ? " open" : ""}>
        <summary>${starBtn(q)}<strong>${mark(v.topic, sheetQuery)}</strong> • ${esc(v.themeLabel)}${isOff(q) ? " • " + t().hidden : ""} ${hideBtn(q)}<br>
        <span class="questionSmall">“${mark(v.question, sheetQuery)}”</span>
-       <span class="sayBubble sheetSay"><strong>${t().sayIt}:</strong> ${v.sayIt.map(line => mark(line, sheetQuery)).join(" ")}</span>
+       <span class="sayBubble sheetSay"><strong>${t().sayIt}:</strong> ${mark(v.sayIt, sheetQuery)}</span>
        <span class="expandHint">${t().expand}</span></summary>
-       ${questionBox(q, sheetQuery)}${correctBox(q, sheetQuery)}${whyBox(q, sheetQuery)}${verseBox(q, sheetQuery)}${followupBox(q, sheetQuery)}</details>`;
+       ${contextBox(q, sheetQuery)}${followupBox(q, sheetQuery)}${verseBox(q, sheetQuery)}</details>`;
     }).join("");
     bindStars(sheet); bindHide(sheet);
   };

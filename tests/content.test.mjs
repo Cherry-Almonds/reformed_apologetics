@@ -6,24 +6,29 @@ import { answers, answerById, localize, guidelineFor, searchAnswers,
   dailyAnswer, dailyOrder, enabledAnswers, topicCounts, closestTopics } from "../js/engine.js";
 
 const sentences = s => s.split(/(?<=[.!?])\s+/).filter(Boolean);
-test("36 holistic answers, correct response always 2 sentences", () => {
+test("36 simple answers, Say it like this always 2-3 sentences", () => {
   assert.equal(CONTENT.questions.length, 36);
-  assert.equal(new Set(CONTENT.questions.map(q => q.correct)).size, 36);
+  assert.equal(new Set(CONTENT.questions.map(q => q.sayIt)).size, 36);
   for (const q of CONTENT.questions) {
-    assert.equal(sentences(q.correct).length, 2, q.id + ": " + q.correct);
-    assert.ok(q.correct.length > 90, q.id);
+    assert.ok(sentences(q.sayIt).length >= 2 && sentences(q.sayIt).length <= 3, q.id + ": " + q.sayIt);
+    assert.ok(q.sayIt.length > 150, q.id + " say substantial");
+    assert.equal(q.correct, undefined, q.id + " no Correct duplication");
+    assert.equal(q.why, undefined, q.id + " no Why duplication");
     assert.ok(Array.isArray(q.keywords) && q.keywords.length >= 5, q.id + " keywords");
   }
 });
 test("every holistic answer complete with substance", () => {
   for (const q of CONTENT.questions) {
     assert.ok(q.question.length > 20, q.id);
-    assert.ok(Array.isArray(q.why) && q.why.length >= 4, q.id);
-    assert.ok(q.why.join(" ").length > 350, q.id + " why substance");
-    assert.equal(q.sayIt.length, 3, q.id);
+    assert.ok(Array.isArray(q.context) && q.context.length === 3, q.id + " context exactly 3");
+    assert.ok(q.context.join(" ").length > 150, q.id + " context substance");
+    assert.equal(typeof q.sayIt, "string", q.id);
     assert.equal(q.moves, undefined, q.id + " no key moves");
-    assert.ok(q.verses.length >= 2, q.id);
-    assert.ok(q.followupAnswer.length > 100, q.id);
+    assert.equal(q.verses.length, 2, q.id + " scripture exactly 2 verses");
+    for (const v of q.verses) assert.ok(v.ref && v.phrase.length >= 15, q.id + " brief excerpt");
+    assert.ok(q.followupCritique.length > 5, q.id + " follow-up critique");
+    assert.ok(q.followupAnswer.length > 140 && sentences(q.followupAnswer).length >= 2,
+      q.id + " follow-up substantial");
     assert.equal(q.answers, undefined, q.id + " no matrix answers");
   }
 });
@@ -68,13 +73,15 @@ test("Korean full content for every question", () => {
     CONTENT.questions.map(q => q.id).sort());
   for (const q of CONTENT.questions) {
     const k = KO.questions[q.id], v = localize(q, "ko");
-    assert.ok(/[가-힣]/.test(k.question) && /[가-힣]/.test(k.correct), q.id);
-    assert.equal(sentences(k.correct).length, 2, q.id + " ko correct 2 sentences");
-    assert.ok(k.why.length >= 4 && k.why.join(" ").length > 250, q.id + " ko why");
-    assert.equal(k.sayIt.length, 3, q.id);
+    assert.ok(/[가-힣]/.test(k.question) && /[가-힣]/.test(k.sayIt), q.id);
+    assert.ok(sentences(k.sayIt).length >= 2 && sentences(k.sayIt).length <= 3, q.id + " ko say 2-3 sentences");
+    assert.equal(k.correct, undefined, q.id + " ko no Correct duplication");
+    assert.equal(k.why, undefined, q.id + " ko no Why duplication");
+    assert.equal(k.context.length, 3, q.id + " ko context exactly 3");
+    assert.ok(k.context.join(" ").length > 90, q.id + " ko context substance");
     assert.equal(k.moves, undefined, q.id + " ko no key moves");
-    assert.equal(k.versePhrases.length, q.verses.length, q.id + " ko verse phrases");
-    assert.ok(k.followupCritique.length > 5 && k.followupAnswer.length > 50, q.id);
+    assert.equal(k.versePhrases.length, 2, q.id + " ko scripture exactly 2 excerpts");
+    assert.ok(k.followupCritique.length > 5 && k.followupAnswer.length > 85 && sentences(k.followupAnswer).length >= 2, q.id + " ko follow-up substantial");
     assert.ok(k.keywords.length >= 5, q.id + " ko keywords");
     assert.equal(v.question, k.question, q.id);
     assert.deepEqual(v.verses.map(x => x.ref), q.verses.map(x => x.ref), q.id + " refs stay");
@@ -158,7 +165,7 @@ test("Reformed Doctrine core, sourced, no neo-Calvinist thinkers", () => {
   for (const id of ids) assert.ok(answerById(id), id);
   const text = JSON.stringify(CONTENT.questions.filter(q => q.theme === "Reformed Doctrine"));
   for (const term of ["pistis","noticia","assensus","fiducia","perfect",
-    "image of God","Westminster","Heidelberg","Belgic","common grace","means of grace"]) {
+    "image of God","common grace","means of grace","not doing what God requires"]) {
     assert.ok(text.toLowerCase().includes(term.toLowerCase()), term);
   }
   const allText = JSON.stringify(CONTENT) + JSON.stringify(KO);
@@ -179,14 +186,13 @@ test("guideline purpose popup text both languages, no steps in purpose", () => {
 });
 test("evidence chain internal inconsistencies, prove scientifically, Korean", () => {
   const q = answerById("evidence"), k = KO.questions.evidence;
-  for (const term of ["Prove God scientifically", "fails itself", "category mistake",
-    "logic and morality", "creation, conscience, Christ, and Scripture",
+  for (const term of ["Prove God scientifically", "fails itself", "not a thing in a lab",
+    "Logic, morality, creation, conscience, Christ, and Scripture",
     "unfalsifiable", "does not make a belief irrational"]) {
     assert.ok(JSON.stringify(q).includes(term), term);
   }
-  assert.deepEqual(q.verses.map(v => v.ref),
-    ["Psalm 19:1", "Romans 1:20", "Hebrews 11:1", "1 Peter 3:15"]);
-  assert.equal(k.versePhrases.length, 4);
+  assert.deepEqual(q.verses.map(v => v.ref), ["Psalm 19:1", "Romans 1:20"]);
+  assert.equal(k.versePhrases.length, 2);
   for (const term of ["과학적으로 증명", "스스로 실패", "종류가 다른 것", "실험실에서 검사할 수 없다고"]) {
     assert.ok(JSON.stringify(k).includes(term), term);
   }
@@ -197,22 +203,24 @@ test("evidence chain internal inconsistencies, prove scientifically, Korean", ()
 test("plain language limits and natural Korean, all 36 reviewed", () => {
   const words = x => x.trim().split(/\s+/).length;
   for (const q of CONTENT.questions) {
-    assert.ok(q.correct.length <= 285, q.id + " correct length " + q.correct.length);
-    for (const sentence of sentences(q.correct)) assert.ok(words(sentence) <= 28, q.id + ": " + sentence);
-    assert.ok(q.why.join(" ").length <= 765, q.id + " why length");
-    for (const bullet of q.why) for (const sentence of sentences(bullet))
-      assert.ok(words(sentence) <= 28, q.id + " why sentence: " + sentence);
-    assert.equal(q.sayIt.length, 3, q.id + " say-it bubble lines");
-    for (const line of q.sayIt) assert.ok(words(line) <= 24, q.id + " say: " + line);
-    assert.ok(q.sayIt.join(" ").length >= 90, q.id + " say-it substantial in cheatsheet");
+    assert.ok(q.sayIt.length <= 340, q.id + " say length " + q.sayIt.length);
+    for (const sentence of sentences(q.sayIt)) assert.ok(words(sentence) <= 34, q.id + ": " + sentence);
+    assert.equal(q.context.length, 3, q.id + " context exactly 3");
+    assert.ok(q.context.join(" ").length <= 500, q.id + " context brief");
+    for (const bullet of q.context) {
+      assert.ok(bullet.length <= 230, q.id + " context bullet brief: " + bullet);
+      for (const sentence of sentences(bullet))
+        assert.ok(words(sentence) <= 32, q.id + " context sentence: " + sentence);
+    }
+    assert.ok(q.sayIt.length >= 150, q.id + " say-it substantial in cheatsheet");
     assert.ok(words(q.followupAnswer) <= 85, q.id + " follow-up length");
     const k = KO.questions[q.id];
-    assert.equal(sentences(k.correct).length, 2, q.id + " ko correct sentences");
-    assert.ok(k.correct.length <= 175, q.id + " ko correct length " + k.correct.length);
-    assert.ok(k.why.join(" ").length <= 485, q.id + " ko why length");
-    assert.equal(k.sayIt.length, 3, q.id + " ko say-it bubble lines");
-    for (const line of k.sayIt) assert.ok(/[가-힣]/.test(line), q.id + " ko say");
-    assert.ok(k.sayIt.join(" ").length >= 55, q.id + " ko say-it substantial");
+    assert.ok(sentences(k.sayIt).length >= 2 && sentences(k.sayIt).length <= 3, q.id + " ko say sentences");
+    assert.ok(k.sayIt.length <= 210, q.id + " ko say length " + k.sayIt.length);
+    assert.equal(k.context.length, 3, q.id + " ko context exactly 3");
+    assert.ok(k.context.join(" ").length <= 330, q.id + " ko context brief");
+    assert.ok(/[가-힣]/.test(k.sayIt), q.id + " ko say");
+    assert.ok(k.sayIt.length >= 100, q.id + " ko say-it substantial");
   }
   const koText = JSON.stringify(KO);
   for (const awkward of ["숨 쉬어 주", "셈해", "접붙", "유효한 부르심", "거짓 고백자", "과학만 셈", "범주의 잘못"])
@@ -220,4 +228,29 @@ test("plain language limits and natural Korean, all 36 reviewed", () => {
   const enText = JSON.stringify(CONTENT.questions);
   for (const confusing of ["self-attesting", "disordered desires", "false professors", "bodily autonomy", "magisterium"])
     assert.ok(!enText.includes(confusing), "confusing term simplified: " + confusing);
+});
+
+test("v0.9 simple structure order fields, sin exact, no catechism jargon", () => {
+  for (const q of CONTENT.questions) {
+    assert.deepEqual(Object.keys(q).slice(6),
+      ["question","sayIt","context","verses","followupCritique","followupAnswer"], q.id + " field order");
+    const k = KO.questions[q.id];
+    assert.deepEqual(Object.keys(k).slice(4),
+      ["question","sayIt","context","versePhrases","followupCritique","followupAnswer"], q.id + " ko field order");
+  }
+  const sin = answerById("what-is-sin");
+  assert.equal(sin.sayIt, "Sin is not only bad behavior. It is a fallen state, and every failure to reflect God’s image and law in heart, motive, intention, action, omission, and results, all the time. We need Christ’s perfect righteousness.");
+  assert.deepEqual(sin.context, [
+    "Sin means not doing what God requires, or doing what He forbids, including the heart.",
+    "God requires perfect love always, not a human average.",
+    "Even our best deeds fall short, so good deeds cannot save."]);
+  assert.equal(sin.followupCritique, "I am a good person.");
+  assert.equal(sin.followupAnswer, "By whose standard? Compared with people, maybe. Before a holy God, the standard is perfect love in motive, intention, action, and results, all the time. That is why the gospel is not self-improvement. It is Christ for sinners.");
+  assert.deepEqual(sin.verses, [
+    {ref:"Romans 3:23", phrase:"all have sinned and fall short of the glory of God"},
+    {ref:"Matthew 5:48", phrase:"be perfect, as your heavenly Father is perfect"}]);
+  const allText = JSON.stringify(CONTENT) + JSON.stringify(KO);
+  for (const jargon of ["WSC","Westminster","Heidelberg","Belgic","Catechism","Confession",
+    "웨스트민스터","하이델베르크","벨직","소요리문답","신앙고백"])
+    assert.ok(!allText.includes(jargon), "plain substitute, no jargon: " + jargon);
 });

@@ -1,13 +1,13 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("PWA and relative paths, v0.8.0 cache v10, daily first, settings gear", () => {
+test("PWA and relative paths, v0.9.0 cache v11, daily first, settings gear", () => {
   const h = read("index.html");
   assert.match(h, /apple-mobile-web-app-capable/);
   assert.match(h, /manifest\.webmanifest/);
   assert.doesNotMatch(h, /href="\//);
-  assert.match(h, /v0\.8\.0/);
-  assert.match(read("service-worker.js"), /apologetics-trainer-v10/);
+  assert.match(h, /v0\.9\.0/);
+  assert.match(read("service-worker.js"), /apologetics-trainer-v11/);
   assert.match(read("service-worker.js"), /content-ko\.js/);
   for (const mode of ["learn", "test", "daily", "cheatsheet", "guideline"]) {
     assert.ok(h.includes(`data-mode="${mode}"`), mode);
@@ -37,16 +37,16 @@ test("simplified: star, Test me, next only; removed options gone", () => {
   assert.doesNotMatch(all, /score/i);
   assert.doesNotMatch(all, /Multiple choice|data-choice|data-block|id="format"/);
 });
-test("test three types, reveal correct + why + automatic follow-up + verses", () => {
+test("test three types, reveal Say Context follow-up Scripture order", () => {
   const m = read("js/main.js");
   for (const s of ['"all"', '"theme"', '"bookmarked"', "By theme", "주제별",
-    "Say your answer out loud", "Reveal correct answer"]) {
+    "Say your answer out loud", "Reveal answer", "Context", "Answer follow-up", "Scripture", "맥락", "후속 질문에 답하기", "성경"]) {
     assert.ok(m.includes(s), s);
   }
   const testFn = m.slice(m.indexOf("function renderTest"), m.indexOf("function bindTestChips"));
-  assert.match(testFn, /correctBox\(q\) \+ whyBox\(q\) \+ sayBox\(q\) \+ followupBox\(q\) \+ verseBox\(q\)/);
-  assert.doesNotMatch(testFn, /fullBoxes\(q\)/);
-  assert.match(m, /<ul>\$\{L\(q\)\.why/); // why as bulleted list
+  assert.match(testFn, /fullBoxes\(q\)/);
+  assert.match(m, /function fullBoxes[\s\S]*sayBox\(q, term\) \+ contextBox\(q, term\) \+[\s\S]*followupBox\(q, term\) \+ verseBox\(q, term\)/);
+  assert.match(m, /<ul>\$\{L\(q\)\.context/); // context as bulleted list
 });
 test("cheatsheet search expandable with matched highlight", () => {
   const m = read("js/main.js");
@@ -62,11 +62,11 @@ test("guideline one clickable box transitions through 5 steps", () => {
   assert.match(m, /class="dots"/);
   assert.doesNotMatch(m, /details class="step"/);
   assert.ok(css.includes("workflowBox"));
-  for (const label of ["Question", "Correct response", "Why this is correct", "Say it like this",
-    "Memory verses (ESV)", "Follow-up critique"]) {
+  for (const label of ["Question", "Say it like this", "Context",
+    "Answer follow-up", "Scripture"]) {
     assert.ok(m.includes(label), label);
   }
-  for (const cls of ["box-question", "box-correct", "box-why", "box-say", "box-verses", "box-followup", "box-guideline", "box-ask"]) {
+  for (const cls of ["box-question", "box-say", "box-context", "box-followup", "box-verses", "box-guideline", "box-ask"]) {
     assert.ok(css.includes(cls), cls);
   }
 });
@@ -76,7 +76,7 @@ test("merged ask/search, settings manage, learn topics, accessibility", () => {
     "dailyAnswer", "Daily question", "오늘의 질문", "data-hide-question", "data-unhide", "apologetics-off-v1",
     "renderSettings", "settingsPanel", "Hidden questions", "숨긴 질문",
     "data-learn-topic", "topicCounts", "All Questions",
-    "aria-pressed", "aria-label", "올바른 대답", "이것이 옳은 이유", "apologetics-lang-v1"]) {
+    "aria-pressed", "aria-label", "맥락", "후속 질문에 답하기", "성경", "apologetics-lang-v1"]) {
     assert.ok((m + h).includes(s), s);
   }
   assert.ok(!h.includes('data-mode="ask"'), "ask tab merged into cheatsheet");
@@ -98,7 +98,7 @@ test("settings reset confirmation, daily reveal no next, counts, no on toggle", 
   assert.ok(!m.includes("topicInfo") && !m.includes("allQuestionsInfo"), "descriptions removed");
   const dailyFn = m.slice(m.indexOf("function renderDaily"), m.indexOf("function renderTest"));
   assert.match(dailyFn, /id="reveal"/);
-  assert.match(dailyFn, /correctBox\(q\) \+ whyBox\(q\) \+ sayBox\(q\) \+ verseBox\(q\) \+ followupBox\(q\)/);
+  assert.match(dailyFn, /fullBoxes\(q\)/);
   assert.doesNotMatch(dailyFn, /actions\(\)|testMe|id="next"|bindActions/);
   assert.match(m, /let mode = "daily"/);
   // test category counts, enabled only
@@ -148,16 +148,16 @@ test("say-it bubble everywhere, cheatsheet say first expand, hidden-only setting
   assert.match(m, /function fullBoxes[\s\S]*sayBox\(q, term\)/);
   const dailyFn = m.slice(m.indexOf("function renderDaily"), m.indexOf("function renderTest"));
   const testFn = m.slice(m.indexOf("function renderTest"), m.indexOf("function bindTestChips"));
-  assert.match(dailyFn, /sayBox\(q\)/);
-  assert.match(testFn, /sayBox\(q\)/);
+  assert.match(dailyFn, /fullBoxes\(q\)/);
+  assert.match(testFn, /fullBoxes\(q\)/);
   // Cheatsheet summary: question, then substantial Say it, then expand hint;
-  // expanded area reveals Correct, Why, Verses, Follow-up.
+  // expanded area reveals Context, Answer follow-up, Scripture.
   const sheetFn = m.slice(m.indexOf("function renderSheet"), m.indexOf("function renderGuideline"));
   assert.ok(sheetFn.indexOf("questionSmall") < sheetFn.indexOf("sheetSay"));
   assert.ok(sheetFn.indexOf("sheetSay") < sheetFn.indexOf("expandHint"));
-  assert.ok(sheetFn.indexOf("expandHint") < sheetFn.indexOf("correctBox(q, sheetQuery)"));
-  assert.match(sheetFn, /v\.sayIt\.map\(line => mark\(line, sheetQuery\)\)\.join\(" "\)/);
-  assert.match(sheetFn, /correctBox\(q, sheetQuery\)\}\$\{whyBox\(q, sheetQuery\)\}\$\{verseBox\(q, sheetQuery\)\}\$\{followupBox\(q, sheetQuery\)/);
+  assert.ok(sheetFn.indexOf("expandHint") < sheetFn.indexOf("contextBox(q, sheetQuery)"));
+  assert.match(sheetFn, /mark\(v\.sayIt, sheetQuery\)/);
+  assert.match(sheetFn, /contextBox\(q, sheetQuery\)\}\$\{followupBox\(q, sheetQuery\)\}\$\{verseBox\(q, sheetQuery\)/);
   // Settings lists hidden only; hiding is a deliberate Hide button, no On toggle.
   const settingsFn = m.slice(m.indexOf("function renderSettings"), m.indexOf('document.addEventListener("keydown"'));
   assert.match(settingsFn, /all\.filter\(q => isOff\(q\)\)/);
@@ -172,4 +172,24 @@ test("say-it bubble everywhere, cheatsheet say first expand, hidden-only setting
   // Popup button is exactly Go to Daily. (Korean equivalent), no extra label.
   assert.match(m, /id="purposeDismiss" class="primary">\$\{esc\(t\(\)\.purposeDismiss\)\}<\/button>/);
   assert.ok(css.includes(".sayBubble") && css.includes(".hideBtn"));
+});
+
+test("v0.9 labels and order, no Correct Why duplication", () => {
+  const m = read("js/main.js"), css = read("styles.css");
+  for (const label of ['sayIt:"Say it like this"', 'context:"Context"',
+    'followup:"Answer follow-up"', 'verses:"Scripture"',
+    'sayIt:"이렇게 말하십시오"', 'context:"맥락"',
+    'followup:"후속 질문에 답하기"', 'verses:"성경"']) assert.ok(m.includes(label), label);
+  for (const gone of ["Correct response", "Why this is correct", "Memory verses",
+    "Follow-up critique", "correctBox", "whyBox", "올바른 대답", "이것이 옳은 이유"])
+    assert.ok(!m.includes(gone), "removed label: " + gone);
+  const fullFn = m.slice(m.indexOf("function fullBoxes"), m.indexOf("function actions"));
+  assert.ok(fullFn.indexOf("sayBox") < fullFn.indexOf("contextBox"));
+  assert.ok(fullFn.indexOf("contextBox") < fullFn.indexOf("followupBox"));
+  assert.ok(fullFn.indexOf("followupBox") < fullFn.indexOf("verseBox"), "Scripture bottom");
+  const learnFn = m.slice(m.indexOf("function renderLearn"), m.indexOf("function renderDaily"));
+  const dailyFn = m.slice(m.indexOf("function renderDaily"), m.indexOf("function renderTest"));
+  const testFn = m.slice(m.indexOf("function renderTest"), m.indexOf("function bindTestChips"));
+  for (const fn of [learnFn, dailyFn, testFn]) assert.match(fn, /fullBoxes\(q|fullBoxes\(current/);
+  assert.ok(css.includes(".box-context") && !css.includes(".box-correct") && !css.includes(".box-why"));
 });

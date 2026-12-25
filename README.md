@@ -1,9 +1,11 @@
 # Apologetics Trainer
 
 Daily / Learn / Test / Cheatsheet / Guideline for Reformed apologetics practice.
-One hard question -> one general holistic correct answer (always 2 sentences).
-Heart of the tool: tough question -> Reformed answer -> why it is right ->
-follow-up critique -> correct answer. Repeat until the language is natural.
+One hard question -> one simple structure: Say it like this (2-3 short
+sentences), Context (exactly 3 brief bullets), Answer follow-up, then
+Scripture at the bottom with a brief excerpt from 2 verses.
+Heart of the tool: tough question -> say it simply -> context -> follow-up
+-> Scripture. Repeat until the language is natural.
 Simple language, short sentences, substance kept. No scores.
 EN / 한국어 toggle with full Korean content; verse references stay in English.
 
@@ -11,14 +13,14 @@ EN / 한국어 toggle with full Korean content; verse references stay in English
   until every enabled question has appeared, then reshuffle. Hidden answer,
   Reveal button like Test, star bookmark, no Next / Test me.
 - Learn: topic cards with name and enabled/total count only, plus All
-  Questions. Boxed Question, Correct response, Why bullets, Say it like
-  this, Memory verses (ESV), Follow-up critique.
+  Questions. Boxed Question, Say it like this, Context, Answer follow-up,
+  Scripture.
 - Test: three types (All, By theme, Bookmarked) with enabled counts on
-  every category. Say the answer out loud, reveal Correct + Why, then
-  follow-up and verses automatically.
+  every category. Say the answer out loud, then reveal Say it like this,
+  Context, Answer follow-up, and Scripture.
 - Cheatsheet: Ask/Search merged. Type a question or keywords; best answer
   first. Each result shows a substantial Say it like this bubble first;
-  expand for Correct, Why, Verses, and Follow-up. Topic tabs plus
+  expand for Context, Answer follow-up, and Scripture. Topic tabs plus
   Bookmarked and Hidden filters.
 - Guideline: one clickable workflow box, 5 steps. Click to move to next step.
 - ☆ bookmarks next to the question. No On toggle next to questions.
@@ -38,7 +40,7 @@ Reformed Doctrine is core only, easily digestible without losing real
 doctrine: faith/pistis, noticia/assensus/fiducia, sin, total depravity,
 justification, sanctification/union, regeneration/repentance,
 assurance/perseverance, covenant/election, law/gospel/means of grace,
-sourced from Scripture and Westminster/Heidelberg/Belgic where accurate.
+doctrine stated in plain words rather than vague catechism labels.
 Neo-Calvinist thinkers are deferred as too advanced for now.
 
 ## Run locally
@@ -93,3 +95,11 @@ unhiding; Hide is deliberate from the question/Cheatsheet. Try again is
 now "Test me!", going to the Test tab with the same question. All 36
 answers reviewed for plain short sentences without losing doctrine, and
 Korean checked for natural complete translation.
+
+v0.9.0: simple structure. Every question in English and Korean is Question
+-> Say it like this -> Context (exactly 3 brief bullets) -> Answer
+follow-up -> Scripture at the bottom (brief excerpt, 2 verses). Correct
+response and Why duplication removed; vague catechism jargon replaced with
+plain meaning without sacrificing doctrine. Sin uses the approved render
+text. Cheatsheet shows Say it first and expands to Context, Answer
+follow-up, and Scripture; Daily, Test, and Learn use the same order.

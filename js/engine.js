@@ -75,12 +75,12 @@ export function expandQuery(query) {
 }
 export function searchText(q) {
   const k = KO.questions[q.id] || {};
-  return [q.id, q.topic, q.theme, q.opponent, q.tone, q.question, q.correct,
-    ...(q.keywords || []), ...(q.why || []), ...(q.sayIt || []),
+  return [q.id, q.topic, q.theme, q.opponent, q.tone, q.question, q.sayIt,
+    ...(q.keywords || []), ...(q.context || []),
     ...(q.verses || []).flatMap(v => [v.ref, v.phrase]),
     q.followupCritique, q.followupAnswer,
-    k.topic, k.question, k.correct, ...(k.keywords || []), ...(k.why || []),
-    ...(k.sayIt || []), ...(k.versePhrases || []),
+    k.topic, k.question, k.sayIt, ...(k.keywords || []), ...(k.context || []),
+    ...(k.versePhrases || []),
     k.followupCritique, k.followupAnswer].join(" ").toLowerCase();
 }
 export function searchAnswers(list, term) {
